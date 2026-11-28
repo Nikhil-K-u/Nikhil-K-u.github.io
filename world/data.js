@@ -1,7 +1,5 @@
 // All portfolio content for the 3D world lives here, so text can be edited
 // without touching the scene code.
-//
-// Items marked `// GUESS` are first-pass choices waiting for Nikhil's review.
 
 export const profile = {
   name: 'Nikhil Kumar',
@@ -84,6 +82,8 @@ export const paths = {
     color: 0xb06cff,
     css: '#b06cff',
     intro: 'Models, agents and LLM-powered tools.',
+    resume: 'resumes/Nikhil_Kumar_Resume_AI.pdf',
+    story: 'stories/ai-story.html',
     stops: [
       {
         id: 'polyp',
@@ -111,23 +111,28 @@ export const paths = {
           <p class="muted">The Flutter app, React dashboard and AWS backend were built by teammates.</p>`,
       },
       {
-        // GUESS: waiting for Nikhil to confirm this can be shown publicly
         id: 'agent',
-        title: 'AI Job-Search Agent',
-        summary: 'An agentic pipeline built with Claude Code, with a Gemini page-digest service that shrinks pages 18–55×.',
-        tags: ['Agents', 'Gemini', 'Automation'],
+        title: 'LLM Agent Toolkit',
+        summary: 'Agent toolkit built with Claude Code. Its Gemini page-digest service shrinks live pages 18–55× for the agent.',
+        tags: ['Agents', 'Gemini', 'Python', 'Claude Code'],
         body: `
-          <p>An agentic workspace that automates the job search end to end (Sep 2026 – now).</p>
-          <p>Includes a Gemini page-digest service that reduces a web page to just the fields an agent needs: <b>18–55× smaller</b> in tests.</p>`,
+          <p>My largest personal project (Sep 2026 – now): an agent toolkit that automates my job search, built with <b>Claude Code</b>.</p>
+          <p>Its <b>Gemini-powered page-digest service</b> is a Python HTTP server plus an injected JavaScript collector that turns a live web page into the few JSON fields an agent needs: <b>18–55× smaller</b> than the raw page.</p>
+          <ul>
+            <li>Multi-model fallback chain with per-key quota tracking and a Claude fallback</li>
+            <li>Per-host result caching and JSON-only outputs</li>
+            <li>Page text treated as untrusted input, with instruction-like text flagged as possible prompt injection</li>
+          </ul>
+          <ul class="facts"><li><b>18–55×</b> smaller payloads</li><li><b>JSON</b>-only outputs</li></ul>`,
       },
       {
         id: 'ai-skills',
         title: 'AI toolkit',
-        summary: 'LangChain, OpenAI API, RAG, prompt engineering, Qdrant, Azure CV. Microsoft Certified: AI Fundamentals.',
-        tags: ['LangChain', 'RAG', 'OpenAI', 'Qdrant'],
+        summary: 'LangChain, OpenAI and Gemini APIs, RAG, Qdrant, PyTorch. Microsoft Certified: AI Fundamentals.',
+        tags: ['LangChain', 'RAG', 'OpenAI', 'PyTorch'],
         link: { label: 'Credential', href: 'https://www.credly.com/badges/f715bdc3-af16-4e83-b84f-68dc9bbf9025/public_url' },
         body: `
-          <p><b>Agent framework:</b> LangChain · <b>LLMs:</b> OpenAI API, prompt engineering · <b>Retrieval:</b> RAG, Qdrant · <b>Vision:</b> Azure Computer Vision</p>
+          <p><b>Agent framework:</b> LangChain · <b>LLMs:</b> OpenAI and Gemini APIs, prompt engineering · <b>Retrieval:</b> RAG, Qdrant · <b>Deep learning:</b> PyTorch, Hugging Face Transformers · <b>Vision:</b> Azure Computer Vision · <b>Serving:</b> FastAPI, Flask</p>
           <p><b>Certified:</b> Microsoft Certified: AI Fundamentals</p>
           <p class="muted">Learning from fast.ai and MIT lectures.</p>`,
       },
@@ -138,49 +143,63 @@ export const paths = {
     label: 'Security',
     color: 0x3dffa8,
     css: '#3dffa8',
-    intro: 'Where I’m heading: AI security and AI SecOps.',
+    intro: 'A backend engineer who designs systems securely, moving into AppSec and AI security.',
+    resume: 'resumes/Nikhil_Kumar_Resume_Security.pdf',
+    story: 'stories/security-story.html',
     stops: [
       {
-        id: 'google-cyber',
-        title: 'Google Cybersecurity Certificate',
-        summary: '8-course professional certificate with hands-on Linux CLI and SQL labs.',
-        tags: ['Linux', 'SQL', 'Incident response'],
-        link: { label: 'Credential', href: 'https://www.credly.com/badges/0abbe0db-40a7-4a04-bc3a-c2db873c16d0/public_url' },
+        id: 'foundations',
+        title: 'Foundations · Certified',
+        summary: 'Google Cybersecurity Professional Certificate and Microsoft SC-900, on top of a CSE degree.',
+        tags: ['NIST CSF', 'Incident response', 'SC-900'],
+        link: { label: 'Google credential', href: 'https://www.credly.com/badges/0abbe0db-40a7-4a04-bc3a-c2db873c16d0/public_url' },
         body: `
-          <p>Google Cybersecurity Professional Certificate covering threat detection, incident response, network security and risk management.</p>
-          <p>Labs used the Linux command line and SQL for investigation.</p>`,
-      },
-      {
-        id: 'sc900',
-        title: 'Microsoft Security, Compliance & Identity',
-        summary: 'Microsoft Certified: SC-900 fundamentals of identity, compliance and Zero Trust.',
-        tags: ['Identity', 'Zero Trust', 'Azure'],
-        link: { label: 'Credential', href: 'https://learn.microsoft.com/api/credentials/share/en-us/Nkupa/4A04ABBB658E66C2?sharingId=7B5F822BEF56BFF8' },
-        body: `<p>Microsoft Certified: Security, Compliance, and Identity Fundamentals: identity protection, compliance and Zero Trust on Microsoft 365 and Azure.</p>`,
-      },
-      {
-        // GUESS: framing the 311 portal's architecture as security work
-        id: 'bff',
-        title: 'Secure-by-design 311 Portal',
-        summary: 'A Backend-for-Frontend that keeps every token, API key and ERP endpoint off the browser.',
-        tags: ['OAuth', 'BFF', 'AWS'],
-        body: `
-          <p>For a citizen-facing service portal I chose a Next.js Backend-for-Frontend design so the browser never sees an ERP endpoint or credential.</p>
           <ul>
-            <li>OAuth / bearer tokens handled server-side only</li>
-            <li>API keys in server-side environment config</li>
-            <li>The browser holds just a session cookie, which also removes CORS issues</li>
-            <li>Uploads go through S3 presigned URLs with server-side processing</li>
-          </ul>`,
+            <li><b>Google Cybersecurity Professional Certificate:</b> NIST CSF, incident response, SIEM concepts, and hands-on Linux CLI and SQL labs</li>
+            <li><b>Microsoft SC-900</b> (Security, Compliance &amp; Identity) and <b>AI-900</b></li>
+            <li><b>B.Tech CSE</b>, CGPA 8.5</li>
+          </ul>
+          <p class="muted">Certifications taught me the vocabulary. My day job taught me why it matters.</p>
+          <p><a href="https://learn.microsoft.com/api/credentials/share/en-us/Nkupa/4A04ABBB658E66C2?sharingId=7B5F822BEF56BFF8" target="_blank" rel="noopener">SC-900 credential ↗</a></p>`,
       },
       {
-        id: 'ai-sec',
-        title: 'Next: AI Security',
-        summary: 'Combining LLM engineering with security: prompt injection, agent safety, AI SecOps.',
-        tags: ['AI SecOps', 'AppSec', 'Cloud security'],
+        id: 'bff',
+        title: 'Security in production',
+        summary: 'A Backend-for-Frontend that fixed CORS and kept every token, key and ERP endpoint off the browser.',
+        tags: ['BFF', 'OAuth', 'S3 presigned URLs'],
         body: `
-          <p>The work that excites me most sits where AI and security meet: securing LLM apps and agents, and using AI in security operations.</p>
-          <p class="muted">Open to SOC, cloud security and AppSec roles as well.</p>`,
+          <p>For KloudGin's citizen-facing 311 portal, the browser couldn't call the legacy ERP directly. Instead of opening those APIs up, I built a <b>Backend-for-Frontend</b>:</p>
+          <ul>
+            <li>The browser calls only the portal's own routes, so there is <b>no cross-origin exposure</b></li>
+            <li>Internal ERP endpoints, parameters and architecture <b>never reach the client</b></li>
+            <li>The server obtains and refreshes <b>OAuth/bearer tokens</b>, API keys stay in server-side config, and the browser holds only a session cookie</li>
+            <li>Uploads use <b>short-lived S3 presigned URLs</b> with server-side processing</li>
+          </ul>
+          <p>Also: the multithreaded ingestion engine removed race conditions and duplicate processing. Integrity and reliability are security concerns too.</p>
+          <p class="muted">One design choice fixed a functional bug and shrank the attack surface at the same time.</p>`,
+      },
+      {
+        id: 'ai-guardrails',
+        title: 'AI security · Agent guardrails',
+        summary: 'URL risk vetting and prompt-injection defence for my LLM browsing agent. Maps to OWASP LLM01.',
+        tags: ['OWASP LLM Top 10', 'Prompt injection', 'Phishing'],
+        body: `
+          <p>An agent that browses the web can be tricked, so I gave mine two guardrails:</p>
+          <ul>
+            <li><b>URL risk vetting:</b> before the agent opens a page, a checker fetches it without executing it, extracts signals (look-alike domains, redirect chains, credential forms) and an LLM returns a <span class="verdict ok">safe</span> <span class="verdict warn">caution</span> <span class="verdict bad">block</span> verdict, cached per host.</li>
+            <li><b>Prompt-injection defence:</b> page text reaches the model only as quoted, untrusted data with JSON-only output. Instruction-like text gets flagged and stops the agent.</li>
+          </ul>
+          <p>This maps directly to the <b>OWASP Top 10 for LLM Applications</b>, starting with LLM01 Prompt Injection.</p>`,
+      },
+      {
+        id: 'triage',
+        title: 'Detection & triage mindset',
+        summary: 'JalDristi monitors social media, adds AI context and ranks alerts by criticality. Same shape as SOC triage.',
+        tags: ['Monitoring', 'Alert scoring', 'Azure CV + OpenAI'],
+        body: `
+          <p>At the Smart India Hackathon I proposed JalDristi and built its AI module: it watches social media for water-crisis signals, captions images with Azure Computer Vision, summarises them with OpenAI and scores each alert by criticality.</p>
+          <p>Collect signals, add context, rank what matters first: the same shape as security alert triage.</p>
+          <p class="muted">Honest note: my security work is design- and project-level, not a SOC job title. I've built the controls security teams ask developers for. Now I want to own them.</p>`,
       },
     ],
   },
@@ -190,6 +209,8 @@ export const paths = {
     color: 0x4cc3ff,
     css: '#4cc3ff',
     intro: 'Backend systems that are fast and measurable.',
+    resume: 'resumes/Nikhil_Kumar_Resume_Software.pdf',
+    story: 'stories/software-story.html',
     stops: [
       {
         id: 'ingest',
