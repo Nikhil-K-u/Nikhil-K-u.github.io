@@ -158,9 +158,11 @@
                     return;
                 }
                 
-                // Show success message
-                alert('Thank you for your message! I will get back to you soon.');
-                form.reset();
+                // Open the visitor's mail app with the message filled in
+                const body = message + '\n\n— ' + name + ' (' + email + ')';
+                window.location.href = 'mailto:nikhilnkup@gmail.com'
+                    + '?subject=' + encodeURIComponent(subject)
+                    + '&body=' + encodeURIComponent(body);
             });
         }
 
@@ -191,4 +193,4 @@
             const particlesContainer = document.getElementById('particles');
             particlesContainer.innerHTML = '';
             createParticles();
-        });
+        });
