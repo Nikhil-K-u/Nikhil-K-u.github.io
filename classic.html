@@ -14,7 +14,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://nikhil-k-u.github.io/og-image.png" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <title>Nikhil Kumar – Software Developer</title>
+  <title>Nikhil Kumar – Software Engineer · AI · Security</title>
 
   <!-- Google Fonts & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -43,6 +43,7 @@
         <li><a href="#home" class="nav-link active">Home</a></li>
         <li><a href="#about" class="nav-link">About</a></li>
         <li><a href="#experience" class="nav-link">Experience</a></li>
+        <li><a href="#paths" class="nav-link">Paths</a></li>
         <li><a href="#projects" class="nav-link">Projects</a></li>
         <li><a href="#skills" class="nav-link">Skills</a></li>
         <li><a href="#education" class="nav-link">Education</a></li>
@@ -84,14 +85,14 @@
     <div class="about-content">
       <div class="about-image reveal"><div class="profile-img">NK</div></div>
       <div class="about-text reveal">
-        <p>Hello! I'm Nikhil Kumar, a passionate Software Developer currently working at <strong>KloudGin Inc.</strong> in Hyderabad. I specialize in Enterprise Asset Management (EAM) and Field Service Management (FSM) platform solutions.</p>
-        <p>With a strong foundation in Computer Science Engineering and hands-on experience in cloud-native SaaS architectures, I enjoy creating innovative solutions that solve real-world problems. My expertise spans across Python, Java, AI/ML, and cloud technologies.</p>
-        <p>I'm particularly interested in AI-powered applications and have worked on projects involving natural language processing, computer vision, and data analysis.</p>
+        <p>Hi! I'm Nikhil Kumar, an Associate Software Engineer at <strong>KloudGin Inc.</strong> in Hyderabad, building backend and integration systems for enterprise asset and field service software used by US clients.</p>
+        <p>My strongest work is backend performance: multithreaded Java, caching and query tuning. I rebuilt an ingestion job that took 10+ hours so it finishes in 10–20 minutes. I also owned, built and deployed a citizen-facing portal on AWS with a secure Backend-for-Frontend design.</p>
+        <p>Outside work I build LLM agents with guardrails against phishing and prompt injection. I'm moving toward <strong>AI engineering</strong> and <strong>application / AI security</strong>.</p>
 
         <div class="stats">
           <div class="stat"><span class="stat-number">2+</span><span class="stat-label">Years Experience</span></div>
-          <div class="stat"><span class="stat-number">10+</span><span class="stat-label">Projects Completed</span></div>
-          <div class="stat"><span class="stat-number">3+</span><span class="stat-label">Certifications</span></div>
+          <div class="stat"><span class="stat-number">~90%</span><span class="stat-label">Faster Batch Runtime</span></div>
+          <div class="stat"><span class="stat-number">3</span><span class="stat-label">Certifications</span></div>
           <div class="stat"><span class="stat-number">8.5</span><span class="stat-label">CGPA</span></div>
         </div>
       </div>
@@ -152,52 +153,120 @@
     </div>
   </section>
 
+    <!-- Paths Section -->
+    <section id="paths" class="section">
+        <h2 class="section-title reveal">Three Paths</h2>
+        <div class="projects-grid">
+            <div class="project-card reveal path-card" style="--path:#b06cff">
+                <h3 class="project-title">AI</h3>
+                <p class="project-description">From backend pipelines to LLM agents: a SegFormer segmentation model, the JalDristi AI module and my own agent toolkit.</p>
+                <div class="path-links">
+                    <a href="stories/ai-story.html" class="btn btn-secondary">Read the story</a>
+                    <a href="resumes/Nikhil_Kumar_Resume_AI.pdf" download class="btn btn-secondary"><i class="fas fa-file-arrow-down"></i> Resume</a>
+                </div>
+            </div>
+
+            <div class="project-card reveal path-card" style="--path:#3dffa8">
+                <h3 class="project-title">Security</h3>
+                <p class="project-description">A backend engineer who designs systems securely, moving into application and AI security.</p>
+                <div class="path-links">
+                    <a href="stories/security-story.html" class="btn btn-secondary">Read the story</a>
+                    <a href="resumes/Nikhil_Kumar_Resume_Security.pdf" download class="btn btn-secondary"><i class="fas fa-file-arrow-down"></i> Resume</a>
+                </div>
+            </div>
+
+            <div class="project-card reveal path-card" style="--path:#4cc3ff">
+                <h3 class="project-title">Software</h3>
+                <p class="project-description">Making slow systems fast: multithreaded Java, caching and a portal I owned end to end on AWS.</p>
+                <div class="path-links">
+                    <a href="stories/software-story.html" class="btn btn-secondary">Read the story</a>
+                    <a href="resumes/Nikhil_Kumar_Resume_Software.pdf" download class="btn btn-secondary"><i class="fas fa-file-arrow-down"></i> Resume</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Projects Section -->
     <section id="projects" class="section">
         <h2 class="section-title reveal">Featured Projects</h2>
         <div class="projects-grid">
             <div class="project-card reveal">
                 <div class="project-header">
-                    <div>
-                        <h3 class="project-title">JalDristi</h3>
-                    </div>
+                    <div><h3 class="project-title">ArcGIS Ingestion Engine</h3></div>
+                </div>
+                <p class="project-description">Multithreaded Java engine that pulls Esri ArcGIS asset data into KloudGin at 4 API calls per record across lakhs of records. Balanced work distribution raised throughput ~70%, and a custom LRU cache removed 300,000+ redundant calls per cycle: 10+ hours down to 10–20 minutes.</p>
+                <div class="tech-stack">
+                    <span class="tech-tag">Java</span>
+                    <span class="tech-tag">Multithreading</span>
+                    <span class="tech-tag">LRU cache</span>
+                    <span class="tech-tag">SQL</span>
+                </div>
+            </div>
+
+            <div class="project-card reveal">
+                <div class="project-header">
+                    <div><h3 class="project-title">311 Service Portal</h3></div>
+                </div>
+                <p class="project-description">Owned, built and deployed a citizen-facing portal on AWS EC2 in 3–4 months: issue reporting, case tracking, map view, photo upload and alerts. A Next.js Backend-for-Frontend keeps tokens, API keys and ERP endpoints off the browser.</p>
+                <div class="tech-stack">
+                    <span class="tech-tag">Next.js</span>
+                    <span class="tech-tag">AWS S3 / SNS / SES</span>
+                    <span class="tech-tag">OAuth</span>
+                    <span class="tech-tag">ERP integration</span>
+                </div>
+            </div>
+
+            <div class="project-card reveal">
+                <div class="project-header">
+                    <div><h3 class="project-title">LLM Agent Toolkit</h3></div>
+                </div>
+                <p class="project-description">Agent toolkit built with Claude Code. A Gemini page-digest service turns live pages into the few JSON fields an agent needs (18–55× smaller), with URL risk vetting and prompt-injection defence as guardrails.</p>
+                <div class="tech-stack">
+                    <span class="tech-tag">Python</span>
+                    <span class="tech-tag">Gemini</span>
+                    <span class="tech-tag">Agents</span>
+                    <span class="tech-tag">LLM security</span>
+                </div>
+            </div>
+
+            <div class="project-card reveal">
+                <div class="project-header">
+                    <div><h3 class="project-title">Colorectal Polyp Segmentation</h3></div>
+                </div>
+                <p class="project-description">Final-year project, co-developed in a team of four: a hybrid CNN + SegFormer (MiT-b0) model in PyTorch trained on Kvasir-SEG. Dice 0.895 / IoU 0.810, ahead of U-Net and TransUNet.</p>
+                <div class="tech-stack">
+                    <span class="tech-tag">PyTorch</span>
+                    <span class="tech-tag">SegFormer</span>
+                    <span class="tech-tag">Computer vision</span>
+                </div>
+            </div>
+
+            <div class="project-card reveal">
+                <div class="project-header">
+                    <div><h3 class="project-title">JalDristi · Smart India Hackathon</h3></div>
                     <div class="project-links">
-                        <a href="https://github.com/Nikhil-K-u/jaldristi" target="_blank" class="project-link">
-                            <i class="fab fa-github"></i>
-                        </a>
+                        <a href="https://github.com/Nikhil-K-u/jaldristi" target="_blank" rel="noopener" class="project-link" aria-label="JalDristi · Smart India Hackathon on GitHub"><i class="fab fa-github"></i></a>
                     </div>
                 </div>
-                <p class="project-description">
-                    Built a crowd-powered tool to identify and classify water-related issues using AI. Scraped social media posts, extracted image/text content, and used Azure Cognitive Services for sentiment analysis. Used OpenAI API to detect anomalies and assign issue categories automatically.
-                </p>
+                <p class="project-description">Crowdsourced water-issue platform for the Ministry of Jal Shakti. The idea was mine and I built the AI module: Selenium social-media scraping, Azure Computer Vision captions summarised by OpenAI, and a Pandas criticality score.</p>
                 <div class="tech-stack">
                     <span class="tech-tag">Python</span>
                     <span class="tech-tag">Selenium</span>
-                    <span class="tech-tag">Scrapy</span>
-                    <span class="tech-tag">Azure</span>
+                    <span class="tech-tag">Azure CV</span>
                     <span class="tech-tag">OpenAI</span>
                 </div>
             </div>
-            
+
             <div class="project-card reveal">
                 <div class="project-header">
-                    <div>
-                        <h3 class="project-title">PdfSol + Qdrant</h3>
-                    </div>
-                    <div class="project-links">
-                        <a href="https://github.com/Nikhil-K-u/pdfSol" target="_blank" class="project-link">
-                            <i class="fab fa-github"></i>
-                        </a>
-                    </div>
+                    <div><h3 class="project-title">Outage Map Portal</h3></div>
                 </div>
-                <p class="project-description">
-                    Created a chatbot interface to extract contextual answers from uploaded PDF documents. Used Qdrant as vector DB, and LangChain for chunking, embedding, and retrieval.
-                </p>
+                <p class="project-description">Live streetlight outage map on ArcGIS. Cases are created straight from map assets, and map state stays in sync for every user.</p>
                 <div class="tech-stack">
+                    <span class="tech-tag">ArcGIS</span>
+                    <span class="tech-tag">Next.js</span>
+                    <span class="tech-tag">Java</span>
                     <span class="tech-tag">Python</span>
-                    <span class="tech-tag">LangChain</span>
-                    <span class="tech-tag">Streamlit</span>
-                    <span class="tech-tag">Qdrant</span>
                 </div>
             </div>
         </div>
@@ -208,65 +277,74 @@
         <h2 class="section-title reveal">Technical Skills</h2>
         <div class="skills-grid">
             <div class="skill-category reveal">
-                <h3>Programming Languages</h3>
+                <h3>Languages</h3>
                 <div class="skill-list">
-                    <span class="skill-item">Python</span>
                     <span class="skill-item">Java</span>
-                    <span class="skill-item">C</span>
+                    <span class="skill-item">Python</span>
+                    <span class="skill-item">SQL</span>
+                    <span class="skill-item">TypeScript</span>
+                    <span class="skill-item">Shell / Bash</span>
                 </div>
             </div>
-            
+
             <div class="skill-category reveal">
-                <h3>Frameworks &amp; Libraries</h3>
+                <h3>Backend</h3>
+                <div class="skill-list">
+                    <span class="skill-item">Spring Boot</span>
+                    <span class="skill-item">Microservices</span>
+                    <span class="skill-item">REST APIs</span>
+                    <span class="skill-item">FastAPI</span>
+                    <span class="skill-item">Flask</span>
+                    <span class="skill-item">Multithreading</span>
+                    <span class="skill-item">Caching</span>
+                </div>
+            </div>
+
+            <div class="skill-category reveal">
+                <h3>AI</h3>
                 <div class="skill-list">
                     <span class="skill-item">LangChain</span>
-                    <span class="skill-item">Streamlit</span>
-                    <span class="skill-item">Pandas</span>
-                    <span class="skill-item">NumPy</span>
-                    <span class="skill-item">Selenium</span>
-                    <span class="skill-item">Scrapy</span>
+                    <span class="skill-item">OpenAI API</span>
+                    <span class="skill-item">Gemini API</span>
+                    <span class="skill-item">RAG</span>
+                    <span class="skill-item">Prompt engineering</span>
+                    <span class="skill-item">Qdrant</span>
+                    <span class="skill-item">PyTorch</span>
+                    <span class="skill-item">Azure Computer Vision</span>
                 </div>
             </div>
-            
+
             <div class="skill-category reveal">
-                <h3>Databases</h3>
+                <h3>Security</h3>
                 <div class="skill-list">
-                    <span class="skill-item">MongoDB</span>
-                    <span class="skill-item">Oracle SQL</span>
-                    <span class="skill-item">MySQL</span>
+                    <span class="skill-item">Secure API design (BFF)</span>
+                    <span class="skill-item">OAuth / token handling</span>
+                    <span class="skill-item">Prompt-injection defence</span>
+                    <span class="skill-item">NIST CSF</span>
+                    <span class="skill-item">Linux CLI</span>
                 </div>
             </div>
-            
+
             <div class="skill-category reveal">
-                <h3>Tools &amp; Environments</h3>
+                <h3>Cloud & Data</h3>
+                <div class="skill-list">
+                    <span class="skill-item">AWS (EC2, S3, SNS, SES)</span>
+                    <span class="skill-item">Azure</span>
+                    <span class="skill-item">MySQL</span>
+                    <span class="skill-item">Oracle SQL</span>
+                    <span class="skill-item">MongoDB</span>
+                </div>
+            </div>
+
+            <div class="skill-category reveal">
+                <h3>Tools & Practice</h3>
                 <div class="skill-list">
                     <span class="skill-item">Git</span>
                     <span class="skill-item">Linux</span>
-                    <span class="skill-item">VS Code</span>
-                    <span class="skill-item">Jupyter Notebook</span>
                     <span class="skill-item">Postman</span>
-                    <span class="skill-item">SIEM Tools</span>
-                </div>
-            </div>
-            
-            <div class="skill-category reveal">
-                <h3>Cloud Platforms</h3>
-                <div class="skill-list">
-                    <span class="skill-item">Microsoft Azure</span>
-                    <span class="skill-item">Google Cloud Platform</span>
-                </div>
-            </div>
-            
-            <div class="skill-category reveal">
-                <h3>Relevant Coursework</h3>
-                <div class="skill-list">
-                    <span class="skill-item">Data Structures &amp; Algorithms</span>
-                    <span class="skill-item">Database Management Systems</span>
-                    <span class="skill-item">Operating Systems</span>
-                    <span class="skill-item">Computer Networks</span>
-                    <span class="skill-item">Cybersecurity</span>
-                    <span class="skill-item">Cloud Computing</span>
-                    <span class="skill-item">AI/ML</span>
+                    <span class="skill-item">CI/CD</span>
+                    <span class="skill-item">Esri ArcGIS</span>
+                    <span class="skill-item">Agile / Scrum</span>
                 </div>
             </div>
         </div>
