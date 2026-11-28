@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nikhil Kumar – Software Engineer · AI · Security</title>
-  <meta name="description" content="Nikhil Kumar, Associate Software Engineer. Walk through a 3D world of his work in AI, security and backend software." />
+  <title>Nikhil Kumar – Software Engineer at KloudGin, Hyderabad · AI · Security</title>
+  <meta name="description" content="Nikhil Kumar, Associate Software Engineer at KloudGin in Hyderabad. Walk a 3D world of his work in backend performance, LLM agents and AI security." />
   <meta name="theme-color" content="#05070f" />
   <script>
     // apply the saved day/night choice before first paint
@@ -12,7 +12,7 @@
   </script>
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://nikhil-k-u.github.io/" />
-  <meta property="og:title" content="Nikhil Kumar – Software Engineer · AI · Security" />
+  <meta property="og:title" content="Nikhil Kumar – Software Engineer at KloudGin, Hyderabad · AI · Security" />
   <meta property="og:description" content="Walk through my work in 3D: backend performance at KloudGin, LLM agents and AI security." />
   <meta property="og:image" content="https://nikhil-k-u.github.io/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
@@ -22,47 +22,29 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="canonical" href="https://nikhil-k-u.github.io/" />
   <meta name="author" content="Nikhil Kumar" />
+  <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt" />
   <script type="application/ld+json">
 {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Nikhil Kumar",
-    "url": "https://nikhil-k-u.github.io/",
-    "image": "https://nikhil-k-u.github.io/og-image.jpg",
-    "jobTitle": "Associate Software Engineer",
-    "worksFor": {
-      "@type": "Organization",
-      "name": "KloudGin Inc."
-    },
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Hyderabad",
-      "addressRegion": "Telangana",
-      "addressCountry": "IN"
-    },
-    "alumniOf": {
-      "@type": "CollegeOrUniversity",
-      "name": "Siksha 'O' Anusandhan University (ITER)"
-    },
-    "knowsAbout": [
-      "Java",
-      "Python",
-      "SQL",
-      "Spring Boot",
-      "Microservices",
-      "AWS",
-      "LLM agents",
-      "LangChain",
-      "RAG",
-      "Application security",
-      "AI security",
-      "Prompt injection defense"
-    ],
-    "sameAs": [
-      "https://github.com/Nikhil-K-u",
-      "https://www.linkedin.com/in/nkupa/"
-    ]
-  }
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "ProfilePage", "@id": "https://nikhil-k-u.github.io/#page", "url": "https://nikhil-k-u.github.io/", "name": "Nikhil Kumar – 3D portfolio", "isPartOf": { "@id": "https://nikhil-k-u.github.io/#website" }, "mainEntity": { "@id": "https://nikhil-k-u.github.io/#person" } },
+    { "@type": "WebSite", "@id": "https://nikhil-k-u.github.io/#website", "url": "https://nikhil-k-u.github.io/", "name": "Nikhil Kumar – Portfolio" },
+    {
+      "@type": "Person",
+      "@id": "https://nikhil-k-u.github.io/#person",
+      "name": "Nikhil Kumar",
+      "url": "https://nikhil-k-u.github.io/",
+      "image": "https://nikhil-k-u.github.io/og-image.jpg",
+      "jobTitle": "Associate Software Engineer",
+      "description": "Associate Software Engineer at KloudGin Inc. in Hyderabad, India: backend performance in Java and Python, LLM agents, and application and AI security.",
+      "worksFor": { "@type": "Organization", "name": "KloudGin Inc.", "url": "https://www.kloudgin.com/" },
+      "address": { "@type": "PostalAddress", "addressLocality": "Hyderabad", "addressRegion": "Telangana", "addressCountry": "IN" },
+      "alumniOf": { "@type": "CollegeOrUniversity", "name": "Siksha 'O' Anusandhan University (ITER), Bhubaneswar" },
+      "knowsAbout": ["Java", "Python", "SQL", "Spring Boot", "Microservices", "AWS", "Esri ArcGIS", "LLM agents", "LangChain", "RAG", "Application security", "AI security", "Prompt injection defense"],
+      "sameAs": ["https://github.com/Nikhil-K-u", "https://www.linkedin.com/in/nkupa/", "https://nikhil-k-u.github.io/about.html"]
+    }
+  ]
+}
   </script>
 
   <script>
@@ -71,6 +53,7 @@
     (function () {
       var q = new URLSearchParams(location.search);
       if (q.has('3d')) return;
+      if (/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)) return;
       var mq = function (m) { return window.matchMedia && matchMedia(m).matches; };
       var gl = false;
       try { var c = document.createElement('canvas'); gl = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) {}
@@ -207,7 +190,7 @@
   <section class="sr-only" aria-label="Summary">
     <h2>Nikhil Kumar · Software Engineer in Hyderabad</h2>
     <p>Associate Software Engineer at KloudGin working on backend performance in Java and Python, LLM agents and application / AI security. Rebuilt a 10+ hour ArcGIS ingestion job with multithreading and an LRU cache to run in 10–20 minutes, and owned a secure Backend-for-Frontend 311 portal on AWS.</p>
-    <p>Read more: <a href="classic.html">full portfolio</a>, <a href="stories/ai-story.html">AI story</a>, <a href="stories/security-story.html">Security story</a>, <a href="stories/software-story.html">Software story</a>, <a href="nikhil_resume.pdf">resume (PDF)</a>.</p>
+    <p>Read more: <a href="about.html">about Nikhil Kumar</a>, <a href="classic.html">full portfolio</a>, <a href="stories/ai-story.html">AI story</a>, <a href="stories/security-story.html">Security story</a>, <a href="stories/software-story.html">Software story</a>, <a href="nikhil_resume.pdf">resume (PDF)</a>.</p>
   </section>
 
   <noscript><p class="noscript">This page needs JavaScript. <a href="classic.html">Open the classic portfolio</a>.</p></noscript>

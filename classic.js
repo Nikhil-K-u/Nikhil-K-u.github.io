@@ -96,7 +96,7 @@ $('#contact-form').addEventListener('submit', (e) => {
 
 // ---- header: shadow on scroll, active link, mobile menu ----
 const top = $('#top');
-const links = [...document.querySelectorAll('.nav a')];
+const links = [...document.querySelectorAll('.nav a[href^="#"]')];
 const sections = links.map((a) => document.querySelector(a.getAttribute('href')));
 addEventListener('scroll', () => {
   top.classList.toggle('scrolled', scrollY > 10);

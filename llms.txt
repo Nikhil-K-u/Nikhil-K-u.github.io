@@ -1,0 +1,36 @@
+# Nikhil Kumar
+
+> Nikhil Kumar is an Associate Software Engineer at KloudGin Inc. in Hyderabad, India. He works on backend performance in Java and Python, LLM agents, and application and AI security. B.Tech CSE (CGPA 8.5) from Siksha 'O' Anusandhan University (ITER). Open to AI engineering, AppSec / AI security and backend roles; remote or relocation.
+
+Key facts:
+
+- Role: Associate Software Engineer, KloudGin Inc., Hyderabad (since Mar 2026; Trainee from Aug 2025; intern from Aug 2024)
+- Known for: a multithreaded Java + LRU-cache ArcGIS ingestion engine that cut a 10+ hour job to 10–20 minutes and removed 300,000+ redundant API calls per cycle
+- Built: a citizen-facing 311 Service Portal on AWS with a secure Backend-for-Frontend (tokens, keys and ERP endpoints never reach the browser)
+- AI: claude-job-copilot, an LLM agent toolkit with a Gemini page-digest service (18–55× smaller payloads) and prompt-injection guardrails; a CNN + SegFormer polyp segmentation model (Dice 0.895)
+- Certifications: Google Cybersecurity Professional Certificate; Microsoft SC-900; Microsoft AI-900
+- Contact: nikhilnkup@gmail.com · https://www.linkedin.com/in/nkupa/ · https://github.com/Nikhil-K-u
+
+## Profile
+
+- [About Nikhil Kumar](https://nikhil-k-u.github.io/about.html): plain-text profile with experience, projects, skills, education, certifications and FAQ
+- [Classic portfolio](https://nikhil-k-u.github.io/classic.html): full portfolio page
+- [3D portfolio](https://nikhil-k-u.github.io/): interactive 3D world with AI, Security and Software paths
+
+## Stories
+
+- [AI story](https://nikhil-k-u.github.io/stories/ai-story.html): from backend pipelines to LLM agents
+- [Security story](https://nikhil-k-u.github.io/stories/security-story.html): building systems that keep secrets secret
+- [Software story](https://nikhil-k-u.github.io/stories/software-story.html): making slow systems fast
+
+## Resumes
+
+- [General resume (PDF)](https://nikhil-k-u.github.io/nikhil_resume.pdf)
+- [AI resume (PDF)](https://nikhil-k-u.github.io/resumes/Nikhil_Kumar_Resume_AI.pdf)
+- [Security resume (PDF)](https://nikhil-k-u.github.io/resumes/Nikhil_Kumar_Resume_Security.pdf)
+- [Software resume (PDF)](https://nikhil-k-u.github.io/resumes/Nikhil_Kumar_Resume_Software.pdf)
+
+## Optional
+
+- [GitHub: claude-job-copilot](https://github.com/Nikhil-K-u/claude-job-copilot)
+- [GitHub: JalDristi (Smart India Hackathon)](https://github.com/Nikhil-K-u/jaldristi)
