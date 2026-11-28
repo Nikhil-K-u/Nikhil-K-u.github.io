@@ -94,7 +94,8 @@ export function buildTerrain(scene, pathColors) {
   scene.background = new THREE.Color(0x05070f);
   scene.fog = new THREE.FogExp2(0x05070f, 0.022);
 
-  scene.add(new THREE.HemisphereLight(0x8aa4ff, 0x0b0f1c, 0.9));
+  const hemi = new THREE.HemisphereLight(0x8aa4ff, 0x0b0f1c, 0.9);
+  scene.add(hemi);
   const moon = new THREE.DirectionalLight(0xc9d6ff, 1.1);
   moon.position.set(-20, 40, 10);
   scene.add(moon);
@@ -123,9 +124,10 @@ export function buildTerrain(scene, pathColors) {
     starPos.push(r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) * 0.8 + 5, r * Math.sin(ph) * Math.sin(th) - 90);
   }
   starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
-  scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({
+  const starMat = new THREE.PointsMaterial({
     color: 0xffffff, size: 0.6, sizeAttenuation: true, fog: false, transparent: true, opacity: 0.8,
-  })));
+  });
+  scene.add(new THREE.Points(starGeo, starMat));
 
   // roads
   const roads = { main: buildRoad(mainCurve, 0x9fb6ff) };
@@ -170,5 +172,36 @@ export function buildTerrain(scene, pathColors) {
   }));
   scene.add(dustPts);
 
-  return { roads, dust: dustPts };
+  // ---- day / night: k = 0 is night, 1 is day ----
+  const night = {
+    sky: new THREE.Color(0x05070f), sky2: null, fogD: 0.022, hemiSky: new THREE.Color(0x8aa4ff), hemiGround: new THREE.Color(0x0b0f1c), hemiI: 0.9,
+    sun: new THREE.Color(0xc9d6ff), sunI: 1.1, ground: new THREE.Color(0x070b16), grid: 0.35, stars: 0.8,
+    crystal: new THREE.Color(0x2a3d6e), crystalE: new THREE.Color(0x0c1430), dust: new THREE.Color(0x7f9cff),
+  };
+  const day = {
+    sky: new THREE.Color(0xbfd6f2), fogD: 0.016, hemiSky: new THREE.Color(0xffffff), hemiGround: new THREE.Color(0x8a9bb5), hemiI: 1.6,
+    sun: new THREE.Color(0xfff1d6), sunI: 2.2, ground: new THREE.Color(0x9fb3cf), grid: 0.25, stars: 0,
+    crystal: new THREE.Color(0x7d9fd6), crystalE: new THREE.Color(0x1a2a50), dust: new THREE.Color(0xffffff),
+  };
+  const col = new THREE.Color();
+  function setDaylight(k) {
+    const mix = (a, b) => col.copy(a).lerp(b, k);
+    scene.background.copy(mix(night.sky, day.sky));
+    scene.fog.color.copy(scene.background);
+    scene.fog.density = THREE.MathUtils.lerp(night.fogD, day.fogD, k);
+    hemi.color.copy(mix(night.hemiSky, day.hemiSky));
+    hemi.groundColor.copy(mix(night.hemiGround, day.hemiGround));
+    hemi.intensity = THREE.MathUtils.lerp(night.hemiI, day.hemiI, k);
+    moon.color.copy(mix(night.sun, day.sun));
+    moon.intensity = THREE.MathUtils.lerp(night.sunI, day.sunI, k);
+    ground.material.color.copy(mix(night.ground, day.ground));
+    grid.material.opacity = THREE.MathUtils.lerp(night.grid, day.grid, k);
+    starMat.opacity = THREE.MathUtils.lerp(night.stars, day.stars, k);
+    crystals.material.color.copy(mix(night.crystal, day.crystal));
+    crystals.material.emissive.copy(mix(night.crystalE, day.crystalE));
+    dustPts.material.color.copy(mix(night.dust, day.dust));
+    dustPts.material.opacity = THREE.MathUtils.lerp(0.6, 0.35, k);
+  }
+
+  return { roads, dust: dustPts, setDaylight };
 }

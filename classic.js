@@ -5,6 +5,8 @@ import { track } from './analytics.js';
 
 const $ = (s) => document.querySelector(s);
 const ICONS = { ai: 'fa-brain', security: 'fa-shield-halved', software: 'fa-server' };
+// theme-aware colours (classic.css defines night and day values)
+const CSSVAR = { ai: 'var(--ai)', security: 'var(--sec)', software: 'var(--sw)' };
 const stop = (id) => mainStops.find((s) => s.id === id);
 
 // ---- about, experience, education come from the main-road stops ----
@@ -17,7 +19,7 @@ $('#edu-body').innerHTML = stop('education').body;
 
 // ---- paths ----
 $('#path-grid').innerHTML = Object.entries(paths).map(([k, p]) => `
-  <article class="path" style="--c:${p.css}" data-path="${k}" tabindex="0">
+  <article class="path" style="--c:${CSSVAR[k]}" data-path="${k}" tabindex="0">
     <div class="path-head"><i class="fas ${ICONS[k]}"></i><h3>${p.label}</h3></div>
     <p>${p.intro}</p>
     <ul>${p.stops.map((s) => `<li>${s.title}</li>`).join('')}</ul>
@@ -28,7 +30,7 @@ $('#path-grid').innerHTML = Object.entries(paths).map(([k, p]) => `
   </article>`).join('');
 
 // ---- projects (every stop on every path) ----
-const items = Object.entries(paths).flatMap(([k, p]) => p.stops.map((s) => ({ ...s, path: k, color: p.css, label: p.label })));
+const items = Object.entries(paths).flatMap(([k, p]) => p.stops.map((s) => ({ ...s, path: k, color: CSSVAR[k], label: p.label })));
 $('#project-grid').innerHTML = items.map((s, i) => `
   <article class="project" style="--c:${s.color}" data-path="${s.path}">
     <span class="badge"><i class="fas ${ICONS[s.path]}"></i> ${s.label}</span>
@@ -40,7 +42,7 @@ $('#project-grid').innerHTML = items.map((s, i) => `
 
 const filters = $('#filters');
 filters.innerHTML = `<button class="filter active" data-f="all" role="tab" aria-selected="true">All</button>` +
-  Object.entries(paths).map(([k, p]) => `<button class="filter" data-f="${k}" role="tab" aria-selected="false" style="--c:${p.css}"><i class="fas ${ICONS[k]}"></i> ${p.label}</button>`).join('');
+  Object.entries(paths).map(([k, p]) => `<button class="filter" data-f="${k}" role="tab" aria-selected="false" style="--c:${CSSVAR[k]}"><i class="fas ${ICONS[k]}"></i> ${p.label}</button>`).join('');
 
 function applyFilter(f) {
   filters.querySelectorAll('.filter').forEach((b) => {
@@ -114,3 +116,19 @@ const io = new IntersectionObserver((es) => es.forEach((en) => {
   if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
 }), { threshold: 0.12 });
 document.querySelectorAll('.section, .path, .project, .stat').forEach((el) => { el.classList.add('reveal'); io.observe(el); });
+
+// ---- day / night (shared with the 3D world) ----
+const themeBtn = $('#theme');
+function showTheme() {
+  const day = document.documentElement.dataset.theme === 'day';
+  themeBtn.querySelector('i').className = `fas ${day ? 'fa-moon' : 'fa-sun'}`;
+  themeBtn.title = day ? 'Switch to night' : 'Switch to day';
+}
+showTheme();
+themeBtn.addEventListener('click', () => {
+  const day = document.documentElement.dataset.theme !== 'day';
+  document.documentElement.dataset.theme = day ? 'day' : 'night';
+  try { localStorage.setItem('theme', day ? 'day' : 'night'); } catch {}
+  showTheme();
+  track(`theme/${day ? 'day' : 'night'}`);
+});

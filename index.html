@@ -6,6 +6,10 @@
   <title>Nikhil Kumar – Software Engineer · AI · Security</title>
   <meta name="description" content="Nikhil Kumar, Associate Software Engineer. Walk through a 3D world of his work in AI, security and backend software." />
   <meta name="theme-color" content="#05070f" />
+  <script>
+    // apply the saved day/night choice before first paint
+    try { if (localStorage.getItem('theme') === 'day') document.documentElement.dataset.theme = 'day'; } catch (e) {}
+  </script>
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://nikhil-k-u.github.io/" />
   <meta property="og:title" content="Nikhil Kumar – Software Engineer · AI · Security" />
@@ -105,6 +109,7 @@
     <div class="actions">
       <a class="btn ghost" id="hud-resume" data-resume download title="Download resume"><i class="fas fa-file-arrow-down"></i><span>Resume</span></a>
       <button class="btn" data-open="contact"><i class="fas fa-paper-plane"></i><span>Contact</span></button>
+      <button class="btn icon" id="theme" title="Switch to day" aria-label="Toggle day and night"><i class="fas fa-sun"></i></button>
       <button class="btn icon" id="sound" title="Sound" aria-label="Sound" aria-pressed="false"><i class="fas fa-volume-xmark"></i></button>
       <a class="btn icon" href="classic.html" title="Classic view" aria-label="Classic view"><i class="fas fa-table-list"></i></a>
     </div>
