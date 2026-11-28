@@ -1,13 +1,14 @@
 // Optional sound, off by default. Everything is synthesised with Web Audio,
 // so there are no audio files.
 //
-// The ambience is a deep, slow drone: low sine tones a fifth apart, slightly
-// detuned left/right so they gently beat, a breathing swell every ~12 s, and
-// a soft pentatonic bell now and then, all through a long synthetic reverb.
+// The ambience is bright and calm: a soft major-key pad that drifts through
+// four chords (Cmaj9 → Fmaj7 → Am7 → G6), each fading in and out over a few
+// seconds, with music-box notes twinkling on top, through a gentle reverb.
 
-let ctx = null, master = null, reverb = null, on = false, bellTimer = 0;
+let ctx = null, master = null, reverb = null, padBus = null, on = false;
+let chordTimer = 0, twinkleTimer = 0, chordIndex = 0;
 
-function makeReverb(seconds = 5, decay = 2.6) {
+function makeReverb(seconds = 3.2, decay = 2.2) {
   const rate = ctx.sampleRate, len = rate * seconds;
   const buf = ctx.createBuffer(2, len, rate);
   for (let ch = 0; ch < 2; ch++) {
@@ -27,65 +28,82 @@ function setup() {
 
   reverb = makeReverb();
   const wet = ctx.createGain();
-  wet.gain.value = 0.55;
+  wet.gain.value = 0.5;
   reverb.connect(wet).connect(master);
 
-  // drone bus: warm low-pass, slow breathing swell
+  // pad bus: open, airy low-pass so it stays bright but never harsh
   const lp = ctx.createBiquadFilter();
   lp.type = 'lowpass';
-  lp.frequency.value = 320;
-  lp.Q.value = 0.3;
-  const drone = ctx.createGain();
-  drone.gain.value = 0.22;
-  lp.connect(drone);
-  drone.connect(master);
-  drone.connect(reverb);
-
-  const breath = ctx.createOscillator();
-  const breathDepth = ctx.createGain();
-  breath.frequency.value = 1 / 12; // one slow breath every 12 seconds
-  breathDepth.gain.value = 0.09;
-  breath.connect(breathDepth).connect(drone.gain);
-  breath.start();
-
-  const filterDrift = ctx.createOscillator();
-  const driftDepth = ctx.createGain();
-  filterDrift.frequency.value = 1 / 30;
-  driftDepth.gain.value = 120;
-  filterDrift.connect(driftDepth).connect(lp.frequency);
-  filterDrift.start();
-
-  // [frequency, pan, level]: A1 root, a fifth above, the octave; L/R detuned
-  const voices = [
-    [55.0, -0.6, 0.5], [55.35, 0.6, 0.5],
-    [82.4, -0.3, 0.22], [82.7, 0.3, 0.22],
-    [110.0, 0, 0.12],
-  ];
-  for (const [f, pan, level] of voices) {
-    const o = ctx.createOscillator();
-    o.type = 'sine';
-    o.frequency.value = f;
-    const g = ctx.createGain();
-    g.gain.value = level;
-    const p = ctx.createStereoPanner();
-    p.pan.value = pan;
-    o.connect(g).connect(p).connect(lp);
-    o.start();
-  }
+  lp.frequency.value = 2400;
+  lp.Q.value = 0.2;
+  padBus = ctx.createGain();
+  padBus.gain.value = 0.5;
+  padBus.connect(lp);
+  lp.connect(master);
+  lp.connect(reverb);
 }
 
-// soft bell: sine with a quiet overtone, slow attack, long tail into reverb
-function bell(freq, vol = 0.05, dur = 4) {
+// note frequencies (Hz)
+const N = { C3: 130.8, E3: 164.8, F3: 174.6, G3: 196, A3: 220, B3: 246.9, C4: 261.6, D4: 293.7, E4: 329.6, F4: 349.2, G4: 392, A4: 440, B4: 493.9, C5: 523.3, D5: 587.3, E5: 659.3, G5: 784, A5: 880, C6: 1046.5, D6: 1174.7, E6: 1318.5 };
+const CHORDS = [
+  ['C3', 'G3', 'E4', 'B4', 'D5'], // Cmaj9
+  ['F3', 'C4', 'A4', 'E5'],       // Fmaj7
+  ['A3', 'E4', 'G4', 'C5'],       // Am7
+  ['G3', 'D4', 'B4', 'E5'],       // G6
+];
+const CHORD_SECONDS = 9;
+
+// one chord: each note is a sine + a quiet triangle, slow swell in and out
+function playChord(notes) {
+  const t = ctx.currentTime;
+  const dur = CHORD_SECONDS + 4; // overlaps the next chord for a smooth crossfade
+  notes.forEach((name, i) => {
+    const f = N[name];
+    const g = ctx.createGain();
+    const level = 0.07 / Math.sqrt(notes.length) * (i === 0 ? 1.2 : 1);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(level, t + 3);
+    g.gain.setValueAtTime(level, t + dur - 4);
+    g.gain.linearRampToValueAtTime(0, t + dur);
+    const pan = ctx.createStereoPanner();
+    pan.pan.value = (i % 2 ? 1 : -1) * 0.35;
+    g.connect(pan).connect(padBus);
+    for (const [type, detune, lvl] of [['sine', 0, 1], ['triangle', 6, 0.35], ['sine', -5, 0.5]]) {
+      const o = ctx.createOscillator();
+      o.type = type;
+      o.frequency.value = f;
+      o.detune.value = detune;
+      const og = ctx.createGain();
+      og.gain.value = lvl;
+      o.connect(og).connect(g);
+      o.start(t);
+      o.stop(t + dur + 0.1);
+    }
+  });
+}
+
+function loopChords() {
+  clearTimeout(chordTimer);
+  if (!on) return;
+  playChord(CHORDS[chordIndex++ % CHORDS.length]);
+  chordTimer = setTimeout(loopChords, CHORD_SECONDS * 1000);
+}
+
+// music-box note: pure tone with a bright overtone and a quick, soft decay
+function bell(freq, vol = 0.05, dur = 2.5) {
   const t = ctx.currentTime;
   const g = ctx.createGain();
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(vol, t + 0.04);
+  g.gain.linearRampToValueAtTime(vol, t + 0.008);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  g.connect(reverb);
+  const pan = ctx.createStereoPanner();
+  pan.pan.value = Math.random() * 1.2 - 0.6;
+  g.connect(pan);
+  pan.connect(reverb);
   const dry = ctx.createGain();
-  dry.gain.value = 0.35;
-  g.connect(dry).connect(master);
-  for (const [mult, lvl] of [[1, 1], [2.01, 0.18]]) {
+  dry.gain.value = 0.6;
+  pan.connect(dry).connect(master);
+  for (const [mult, lvl] of [[1, 1], [3, 0.12], [4.02, 0.06]]) {
     const o = ctx.createOscillator();
     o.type = 'sine';
     o.frequency.value = freq * mult;
@@ -97,15 +115,20 @@ function bell(freq, vol = 0.05, dur = 4) {
   }
 }
 
-// A minor pentatonic, low-middle register
-const SCALE = [220, 261.6, 293.7, 329.6, 392, 440];
-function scheduleBells() {
-  clearTimeout(bellTimer);
+// C major pentatonic, high and sparkly
+const TWINKLE = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6'];
+function twinkle() {
+  clearTimeout(twinkleTimer);
   if (!on) return;
-  bellTimer = setTimeout(() => {
-    if (on) bell(SCALE[Math.floor(Math.random() * SCALE.length)], 0.035, 5);
-    scheduleBells();
-  }, 7000 + Math.random() * 8000);
+  twinkleTimer = setTimeout(() => {
+    if (!on) return;
+    const n = Math.random() < 0.3 ? 2 : 1; // sometimes a little two-note figure
+    for (let i = 0; i < n; i++) {
+      const name = TWINKLE[Math.floor(Math.random() * TWINKLE.length)];
+      setTimeout(() => on && bell(N[name], 0.03, 2.8), i * 220);
+    }
+    twinkle();
+  }, 1800 + Math.random() * 3200);
 }
 
 export function toggleSound() {
@@ -114,24 +137,24 @@ export function toggleSound() {
   if (on) ctx.resume();
   master.gain.cancelScheduledValues(ctx.currentTime);
   master.gain.setTargetAtTime(on ? 0.8 : 0, ctx.currentTime, on ? 1.5 : 0.4); // slow fade in
-  scheduleBells();
+  if (on) { loopChords(); twinkle(); } else { clearTimeout(chordTimer); clearTimeout(twinkleTimer); }
   return on;
 }
 
 export const soundOn = () => on;
 
-// very soft, muffled footstep
+// light, soft footstep tap
 export function step() {
   if (!on) return;
   const t = ctx.currentTime;
   const o = ctx.createOscillator();
   const g = ctx.createGain();
   o.type = 'sine';
-  o.frequency.setValueAtTime(70, t);
-  o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+  o.frequency.setValueAtTime(180, t);
+  o.frequency.exponentialRampToValueAtTime(110, t + 0.08);
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(0.05, t + 0.01);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+  g.gain.linearRampToValueAtTime(0.025, t + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
   o.connect(g).connect(master);
   o.start(t);
   o.stop(t + 0.2);
@@ -139,13 +162,12 @@ export function step() {
 
 export function chime() {
   if (!on) return;
-  bell(329.6, 0.05, 4);
-  setTimeout(() => on && bell(440, 0.04, 4.5), 160);
+  bell(N.E5, 0.05, 2.5);
+  setTimeout(() => on && bell(N.G5, 0.045, 2.5), 120);
+  setTimeout(() => on && bell(N.C6, 0.04, 3), 240);
 }
 
 export function choosePath() {
   if (!on) return;
-  bell(220, 0.05, 5);
-  setTimeout(() => on && bell(329.6, 0.045, 5), 220);
-  setTimeout(() => on && bell(440, 0.04, 6), 440);
+  [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => setTimeout(() => on && bell(f, 0.045, 3), i * 140));
 }
