@@ -231,3 +231,38 @@ dialog h2 { margin: 6px 0 10px; font-size: 26px; letter-spacing: -0.01em; }
   .chip { padding: 0 11px; }
   #intro { left: 24px; right: 24px; }
 }
+
+/* ---------- phones ---------- */
+@media (max-width: 760px) {
+  .hud { padding: 10px 12px; gap: 8px; }
+  .logo { width: 36px; height: 36px; }
+  #chips { gap: 4px; justify-content: flex-start; }
+  .chip { height: 32px; padding: 0 10px; }
+  .actions { gap: 6px; }
+  .actions .btn { height: 34px; padding: 0 11px; }
+  .actions .btn.icon { width: 34px; padding: 0; }
+  #intro { left: 16px; right: 16px; top: 22%; transform: none; }
+  #intro .role { font-size: 16px; }
+  #intro .tag { font-size: 14px; }
+  #progress { display: none; }
+  #chooser { bottom: 14px; }
+  #chooser h2 { font-size: 18px; margin-bottom: 8px; }
+  .choices { gap: 6px; }
+  .choice { padding: 12px 6px; }
+  .choice span { display: none; }
+  #chooser .small { display: none; }
+  #near { left: 12px; right: 12px; bottom: 12px; width: auto; padding: 14px; }
+  #near h3 { font-size: 16px; }
+  #near p { font-size: 13px; margin-bottom: 10px; }
+  #back { top: 60px; bottom: auto; right: 12px; height: 32px; font-size: 12px; }
+  #tooltip { display: none; }
+  #bubble { max-width: 200px; font-size: 12.5px; }
+  dialog { padding: 18px; max-height: 86vh; }
+  dialog h2 { font-size: 21px; }
+  .contact-grid, #contact-form .row { grid-template-columns: 1fr; }
+}
+#near .btn span, #chooser .btn span { display: inline; }
+@media (max-width: 760px) {
+  #intro { top: 11%; }
+  #intro h1 { font-size: 40px; }
+}

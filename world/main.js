@@ -20,13 +20,17 @@ const canvas = document.getElementById('world');
 const spacer = document.getElementById('scroll-space');
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+const isTouch = matchMedia('(pointer: coarse)').matches;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, isTouch ? 1.25 : 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 400);
+// portrait screens get a wider lens so the road and stops still fit
+const fitLens = () => { camera.fov = camera.aspect < 0.8 ? 72 : camera.aspect < 1.2 ? 62 : 55; camera.updateProjectionMatrix(); };
+fitLens();
 // soft fill light that travels with the camera, so the robot's back isn't flat
 const fill = new THREE.PointLight(0xb8c8ff, 14, 22, 1.4);
 fill.position.set(0, 1, 1);
@@ -116,7 +120,7 @@ window.addEventListener('resize', () => {
   const s = state.s;
   renderer.setSize(window.innerWidth, window.innerHeight);
   camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
+  fitLens();
   updateSpacer();
   scrollToS(s, 'instant');
 });
