@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From backend pipelines to LLM agents – Nikhil Kumar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fcfcf9;--fg:#1f2121;--muted:#626c71;--accent:#21808d;--card:#fff;--line:rgba(94,82,64,.15)}
+@media (prefers-color-scheme:dark){:root{--bg:#1f2121;--fg:#f5f5f5;--muted:#a7a9a9;--accent:#32b8c6;--card:#262828;--line:rgba(167,169,169,.2)}}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.7}
+main{max-width:760px;margin:0 auto;padding:56px 24px 80px}
+a{color:var(--accent)}.top{display:flex;justify-content:space-between;font-size:.9rem;margin-bottom:40px}
+.top a{text-decoration:none}.kicker{color:var(--accent);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem;margin:0}
+h1{font-size:2.3rem;line-height:1.2;margin:.3em 0 .4em}.lede{font-size:1.15rem;color:var(--muted);margin:0 0 32px}
+h2{font-size:1.25rem;margin:44px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+ul{padding-left:1.2em}li{margin:.35em 0}strong{font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:28px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat b{display:block;font-size:1.5rem;color:var(--accent)}.stat span{font-size:.85rem;color:var(--muted)}
+.cta{display:inline-block;margin-top:36px;padding:12px 22px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600}
+.others{margin-top:28px;font-size:.95rem;color:var(--muted)}
+</style></head><body><main>
+<div class="top"><a href="../index.html">← Nikhil Kumar</a><a href="../resumes/Nikhil_Kumar_Resume_AI.pdf">Download AI resume (PDF)</a></div>
+<p class="kicker">My AI path</p><h1>From backend pipelines to LLM agents</h1><p class="lede">I build LLM applications and agents on top of 2+ years of production Java and Python backend work. Here is how that happened.</p>
+<div class="stats"><div class="stat"><b>0.895</b><span>Dice score, polyp segmentation model</span></div><div class="stat"><b>18–55×</b><span>smaller page payloads for my AI agent</span></div><div class="stat"><b>2+ yrs</b><span>production backend at KloudGin</span></div></div><h2>Where it started</h2><p>My first serious AI work was in college. At the Smart India Hackathon (team of 4) I proposed the idea for <strong>JalDristi</strong>, a crowdsourced water-crisis platform, and built its AI module: a Selenium pipeline that scrapes social media, Azure Computer Vision captions for images, OpenAI summaries of each situation, and a Pandas criticality score that ranks alerts. It showed me how much value an AI layer adds on top of messy real-world data.</p><h2>Deep learning: medical image segmentation</h2><p>For my final-year project our team of 4 co-developed a <strong>hybrid CNN + SegFormer (MiT-b0)</strong> model in PyTorch that segments colorectal polyps in colonoscopy images. The CNN captures fine boundary detail and the Transformer adds global context. Trained on Kvasir-SEG with augmentation and a Dice + BCE loss, it reached a <strong>Dice score of 0.895 (IoU 0.810)</strong>, ahead of U-Net and TransUNet in our comparison. We also built a simple upload-and-predict interface that outlines the polyp on the image.</p><h2>Engineering that AI depends on</h2><p>At KloudGin I learned what makes AI systems survive in production: data pipelines, caching and reliability. I built a multithreaded Java engine that ingests hundreds of thousands of GIS asset records (<strong>70% higher throughput</strong>), and a custom LRU cache that removed <strong>300,000+ redundant API calls</strong> per cycle, cutting a 10+ hour batch to 10–20 minutes. I also owned, built and deployed a live AWS portal integrated with a legacy ERP.</p><h2>Building agents with Claude Code</h2><p>I now build LLM agents daily, working with <strong>Claude Code</strong>. My largest personal project is an agent toolkit with a <strong>Gemini-powered page-digest service</strong>: a Python HTTP server plus an injected JavaScript collector that turns a live web page into the few structured JSON fields an agent needs, <strong>18–55× smaller</strong> than the raw page. I designed it for cost, latency and safety:</p><ul><li>a multi-model fallback chain with per-key quota tracking and a Claude fallback</li><li>per-host result caching and JSON-only outputs</li><li>page text treated as untrusted input, with instruction-like text flagged as possible prompt injection</li></ul><h2>Toolkit</h2><p>OpenAI and Gemini APIs, LangChain, RAG pipelines, vector search (Qdrant), prompt engineering, PyTorch, Hugging Face Transformers, FastAPI and Flask, plus Microsoft AI-900 certification.</p><h2>Where I'm heading</h2><p>AI engineering roles where I can ship LLM-powered products end to end, from the model call to the pipeline and infrastructure around it, and especially where AI meets security.</p>
+<a class="cta" href="../resumes/Nikhil_Kumar_Resume_AI.pdf">Download the AI resume</a>
+<p class="others">Also read: <a href="software-story.html">Software story</a> · <a href="security-story.html">Security story</a></p>
+</main></body></html>
