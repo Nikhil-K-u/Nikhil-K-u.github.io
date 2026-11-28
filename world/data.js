@@ -115,8 +115,9 @@ export const paths = {
         title: 'LLM Agent Toolkit',
         summary: 'Agent toolkit built with Claude Code. Its Gemini page-digest service shrinks live pages 18–55× for the agent.',
         tags: ['Agents', 'Gemini', 'Python', 'Claude Code'],
+        link: { label: 'GitHub', href: 'https://github.com/Nikhil-K-u/claude-job-copilot' },
         body: `
-          <p>My largest personal project (Sep 2026 – now): an agent toolkit that automates my job search, built with <b>Claude Code</b>.</p>
+          <p>My largest personal project (Sep 2026 – now): an agent toolkit that automates my job search, built with <b>Claude Code</b>. It extends the open-source <a href="https://github.com/MadsLorentzen/ai-job-search" target="_blank" rel="noopener">ai-job-search</a> project: scrape portals, rank fit, tailor LaTeX CVs and cover letters, and autofill applications.</p>
           <p>Its <b>Gemini-powered page-digest service</b> is a Python HTTP server plus an injected JavaScript collector that turns a live web page into the few JSON fields an agent needs: <b>18–55× smaller</b> than the raw page.</p>
           <ul>
             <li>Multi-model fallback chain with per-key quota tracking and a Claude fallback</li>
