@@ -3,7 +3,7 @@
 // To turn it on: sign up free at https://www.goatcounter.com/signup, pick a
 // code (for example "nikhil-k-u"), and put it below. Leave it empty to keep
 // analytics off. Stats are then at https://<code>.goatcounter.com
-export const GOATCOUNTER_CODE = '';
+export const GOATCOUNTER_CODE = 'nikhilnkup';
 
 const enabled = !!GOATCOUNTER_CODE && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1';
 
