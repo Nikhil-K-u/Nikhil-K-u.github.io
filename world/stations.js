@@ -310,11 +310,51 @@ export function buildSignposts(scene, paths) {
       std(0x1a2236, 0), std(0x1a2236, 0), std(0x1a2236, 0), std(0x1a2236, 0),
       new THREE.MeshBasicMaterial({ map: tex }), new THREE.MeshBasicMaterial({ map: tex }),
     ]);
-    board.position.set(dir * 0.6, y, 0);
+    board.position.set(dir * 0.6, y, 0.45); // in front of the pole
     board.rotation.y = -dir * 0.35;
     board.userData.choose = key;
     root.add(board);
     signs.push(board);
+  }
+  return signs;
+}
+
+// Signposts at the end of each path: one board back home, one to each of
+// the other two paths. Each board's userData.route is 'home' or a path key.
+export function buildEndSigns(scene, paths) {
+  const signs = [];
+  for (const [key, curve] of Object.entries(pathCurves)) {
+    const { p, t } = frameAt(curve, 1);
+    const root = new THREE.Group();
+    root.position.copy(p).addScaledVector(t, 3);
+    root.rotation.y = Math.atan2(t.x, t.z) + Math.PI; // face the arriving robot
+    scene.add(root);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 4.2, 8), std(0x2a3550, 0));
+    pole.position.y = 2.1;
+    root.add(pole);
+    const routes = [['home', 'HOME', '#9fb6ff'], ...Object.keys(paths).filter((k) => k !== key).map((k) => [k, paths[k].label.toUpperCase(), paths[k].css])];
+    routes.forEach(([route, text, css], i) => {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 128;
+      const g = c.getContext('2d');
+      g.fillStyle = '#0b1020'; g.fillRect(0, 0, 512, 128);
+      g.strokeStyle = css; g.lineWidth = 8; g.strokeRect(4, 4, 504, 120);
+      g.fillStyle = css; g.font = '800 60px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText((route === 'home' ? '⌂ ' : '↻ ') + text, 256, 68);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const face = new THREE.MeshBasicMaterial({ map: tex });
+      const board = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.55, 0.08), [
+        std(0x1a2236, 0), std(0x1a2236, 0), std(0x1a2236, 0), std(0x1a2236, 0), face, face,
+      ]);
+      const dir = i === 0 ? 0 : i === 1 ? -1 : 1;
+      board.position.set(dir * 0.6, 3.5 - i * 0.7, 0.45);
+      board.rotation.y = -dir * 0.3;
+      board.userData.route = route;
+      board.userData.routeLabel = route === 'home' ? 'Back to the start' : `Go to the ${paths[route].label} path`;
+      root.add(board);
+      signs.push(board);
+    });
   }
   return signs;
 }
