@@ -5,7 +5,8 @@
 // analytics off. Stats are then at https://<code>.goatcounter.com
 export const GOATCOUNTER_CODE = 'nikhilnkup';
 
-const enabled = !!GOATCOUNTER_CODE && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1';
+// only count the real site, not local runs or branch previews
+const enabled = !!GOATCOUNTER_CODE && location.hostname === 'nikhil-k-u.github.io';
 
 if (enabled) {
   const s = document.createElement('script');
