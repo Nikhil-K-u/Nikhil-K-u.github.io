@@ -3,7 +3,7 @@
 Portfolio of Nikhil Kumar, built as a small 3D world.
 
 - **`index.html`** – scroll to walk a robot down a road. It forks into three paths, **AI**, **Security** and **Software**, each with clickable stations for projects, experience and skills, and a beacon at the end with the matching resume and contact.
-- **`classic.html`** – the plain page. Phones, reduced-motion users, data savers and browsers without WebGL are sent here automatically. Add `?3d=1` to force the 3D world.
+- **`classic.html`** – a lighter 2D page (`classic.css`, `classic.js`) rendered from the same `world/data.js`. Phones, reduced-motion users, data savers and browsers without WebGL are sent here automatically. Add `?3d=1` to force the 3D world.
 - **`stories/`** and **`resumes/`** – a long-form story and a resume for each path.
 
 ## Editing content
