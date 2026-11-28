@@ -124,6 +124,62 @@ function route(to) {
 }
 function backToFork() { scrollToS(MAIN_LEN - 0.05); }
 
+// ---------- guided tour (about a minute, for busy visitors) ----------
+const atStop = (u) => u - 0.03; // where the robot stands for a stop's card to show
+const TOUR = [
+  { s: 0, wait: 3500, text: 'Hi, I\u2019m Nikhil\u2019s robot. Let me show you around in about a minute.' },
+  { s: MAIN_LEN * atStop(0.3), wait: 6000, text: 'Nikhil is an Associate Software Engineer at KloudGin in Hyderabad, with 2+ years in backend systems.' },
+  { s: MAIN_LEN * atStop(0.62), wait: 7000, text: 'At KloudGin he went from intern to Associate Software Engineer, shipping a live AWS portal and a much faster ingestion engine.' },
+  { s: MAIN_LEN * atStop(0.86), wait: 4000, text: 'B.Tech in Computer Science from ITER, CGPA 8.5.' },
+  { s: MAIN_LEN - 0.03, wait: 4000, text: 'Here the road splits into three paths: Software, Security and AI.' },
+  { path: 'software', s: MAIN_LEN + PATH_LEN * atStop(0.17), wait: 7000, text: 'Software: a multithreaded Java engine and LRU cache that cut a 10+ hour job to 10\u201320 minutes.' },
+  { path: 'security', s: MAIN_LEN + PATH_LEN * atStop(0.37), wait: 7000, text: 'Security: a Backend-for-Frontend that keeps tokens, keys and ERP endpoints off the browser.' },
+  { path: 'ai', s: MAIN_LEN + PATH_LEN * atStop(0.57), wait: 7000, text: 'AI: an LLM agent toolkit with a Gemini page digest and prompt-injection guardrails.' },
+  { contact: true, wait: 0, text: 'That\u2019s the tour. Grab a resume or say hello.' },
+];
+let tourRun = 0; // bumps to cancel a running tour
+const tourEl = document.getElementById('tour');
+const tourText = tourEl.querySelector('.tour-text');
+const tourStep = tourEl.querySelector('.tour-step');
+const tourBar = tourEl.querySelector('.tour-bar span');
+const sleep = (ms, run) => new Promise((res, rej) => setTimeout(() => (run === tourRun ? res() : rej(new Error('stopped'))), ms));
+
+async function startTour() {
+  const run = ++tourRun;
+  track('tour/start');
+  if (ui.isOpen()) document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+  tourEl.classList.add('show');
+  document.body.classList.add('touring');
+  try {
+    for (let i = 0; i < TOUR.length; i++) {
+      const step = TOUR[i];
+      tourStep.textContent = `Tour ${i + 1}/${TOUR.length}`;
+      tourText.textContent = step.text;
+      tourBar.style.transform = `scaleX(${(i + 1) / TOUR.length})`;
+      if (step.path && step.path !== state.branch) {
+        if (state.branch) { route(step.path); await sleep(900, run); } // fade across from another path
+        else { choose(step.path); await sleep(700, run); }
+      }
+      if (step.contact) { ui.openContact(state.branch); break; }
+      scrollToS(step.s);
+      await sleep(step.wait, run);
+    }
+    track('tour/complete');
+    await sleep(2500, run);
+  } catch { /* stopped by the visitor */ }
+  if (run === tourRun) stopTour();
+}
+function stopTour() {
+  tourRun++;
+  tourEl.classList.remove('show');
+  document.body.classList.remove('touring');
+}
+document.querySelectorAll('[data-tour]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); startTour(); }));
+tourEl.querySelector('button').addEventListener('click', stopTour);
+// any manual scroll or tap hands control back to the visitor
+for (const ev of ['wheel', 'touchstart']) addEventListener(ev, () => { if (tourEl.classList.contains('show')) stopTour(); }, { passive: true });
+addEventListener('keydown', (e) => { if (tourEl.classList.contains('show') && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End', 'Escape'].includes(e.key)) stopTour(); });
+
 // where the robot is for a given scroll position
 function locate(s) {
   if (!state.branch || s <= MAIN_LEN) {

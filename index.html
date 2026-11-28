@@ -107,6 +107,7 @@
     <button class="logo" data-go="start" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to start">NK</button>
     <nav id="chips" aria-label="Paths"></nav>
     <div class="actions">
+      <button class="btn ghost" data-tour title="60-second guided tour"><i class="fas fa-play"></i><span>Tour</span></button>
       <a class="btn ghost" id="hud-resume" data-resume download title="Download resume"><i class="fas fa-file-arrow-down"></i><span>Resume</span></a>
       <button class="btn" data-open="contact"><i class="fas fa-paper-plane"></i><span>Contact</span></button>
       <button class="btn icon" id="theme" title="Switch to day" aria-label="Toggle day and night"><i class="fas fa-sun"></i></button>
@@ -120,6 +121,7 @@
     <h1>Nikhil Kumar</h1>
     <p class="role">Associate Software Engineer @ KloudGin</p>
     <p class="tag">Backend performance <b>·</b> <em class="ai">AI</em> <b>·</b> <em class="sec">Security</em></p>
+    <button class="btn tour-cta" data-tour><i class="fas fa-play"></i> Take the 60-second tour</button>
     <div class="links">
       <a href="https://github.com/Nikhil-K-u" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a>
       <a href="https://www.linkedin.com/in/nkupa/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
@@ -128,6 +130,11 @@
   </section>
   <div id="hint"><span>Scroll to walk</span><i class="fas fa-chevron-down"></i></div>
 
+  <div id="tour" role="status" aria-live="polite">
+    <div class="tour-row"><span class="tour-step"></span><button type="button">Stop tour <i class="fas fa-xmark"></i></button></div>
+    <p class="tour-text"></p>
+    <div class="tour-bar"><span></span></div>
+  </div>
   <div id="progress" aria-hidden="true"><span></span></div>
   <canvas id="minimap" title="Map: click a path to go there" aria-label="Map of the paths"></canvas>
 

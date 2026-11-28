@@ -23,3 +23,10 @@ Plain ES modules, no build step, so GitHub Pages serves it as is. [three.js](htt
 | `world/ui.js` | header, path chooser, cards, detail and contact dialogs |
 
 Run locally with any static server, for example `python3 -m http.server`, then open `http://localhost:8000/?3d=1`.
+
+## Extras
+
+- **Guided tour** – the Tour button walks the robot through the highlights in about a minute. Any scroll, key or tap stops it.
+- **Day / night** – the sun/moon button switches both pages. The choice is remembered.
+- **Analytics** – cookie-free [GoatCounter](https://www.goatcounter.com). Set `GOATCOUNTER_CODE` in `analytics.js` to turn it on.
+- **SEO** – Person structured data, canonical URLs, `sitemap.xml` and `robots.txt`.

@@ -302,3 +302,21 @@ body.warp::after { content: ''; position: fixed; inset: 0; z-index: 40; backgrou
 }
 :root[data-theme="day"] .chip.active { color: #060912; background: var(--c); border-color: var(--c); }
 :root[data-theme="day"] #minimap { background: rgba(10, 14, 28, 0.75); }
+
+/* ---------- guided tour ---------- */
+.tour-cta { margin: 0 0 18px; height: 42px; }
+#tour {
+  position: fixed; top: 74px; left: 50%; z-index: 12; width: min(560px, calc(100vw - 24px));
+  padding: 14px 18px 12px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line);
+  backdrop-filter: blur(10px); transform: translate(-50%, -10px); opacity: 0; pointer-events: none; transition: all 0.3s ease;
+}
+#tour.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+.tour-row { display: flex; justify-content: space-between; align-items: center; }
+.tour-step { color: var(--main); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.tour-row button { background: none; border: 0; color: var(--muted); font-size: 12.5px; padding: 2px 0; }
+.tour-row button:hover { color: var(--fg); }
+.tour-text { margin: 6px 0 10px; font-size: 15px; line-height: 1.5; min-height: 2.9em; }
+.tour-bar { height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.tour-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--main), var(--ai)); transform-origin: left; transform: scaleX(0); transition: transform 0.6s ease; }
+body.touring #toast { display: none; }
+@media (max-width: 760px) { #tour { top: 58px; } .tour-text { font-size: 14px; } }
