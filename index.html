@@ -3,10 +3,129 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nikhil Kumar – Software Engineer</title>
-  <meta http-equiv="refresh" content="0; url=classic.html" />
+  <title>Nikhil Kumar – Software Engineer · AI · Security</title>
+  <meta name="description" content="Nikhil Kumar, Associate Software Engineer. Walk through a 3D world of his work in AI, security and backend software." />
+  <meta name="theme-color" content="#05070f" />
+
+  <script>
+    // Phones, reduced-motion users, data savers and devices without WebGL get
+    // the classic page. Add ?3d=1 to the URL to force the 3D world.
+    (function () {
+      var q = new URLSearchParams(location.search);
+      if (q.has('3d')) return;
+      var mq = function (m) { return window.matchMedia && matchMedia(m).matches; };
+      var gl = false;
+      try { var c = document.createElement('canvas'); gl = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) {}
+      var save = navigator.connection && navigator.connection.saveData;
+      if (!gl || save || mq('(max-width: 760px)') || mq('(pointer: coarse) and (hover: none)') || mq('(prefers-reduced-motion: reduce)')) {
+        location.replace('classic.html' + location.hash);
+      }
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="world/style.css" />
+
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" } }
+  </script>
 </head>
 <body>
-  <p>Redirecting to <a href="classic.html">the portfolio</a>…</p>
+  <canvas id="world" aria-label="3D world showing Nikhil's portfolio"></canvas>
+  <div id="scroll-space"></div>
+
+  <div id="loader"><div class="spinner"></div><p>Building the world…</p></div>
+
+  <header class="hud">
+    <button class="logo" data-go="start" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to start">NK</button>
+    <nav id="chips" aria-label="Paths"></nav>
+    <div class="actions">
+      <a class="btn ghost" id="hud-resume" data-resume download title="Download resume"><i class="fas fa-file-arrow-down"></i><span>Resume</span></a>
+      <button class="btn" data-open="contact"><i class="fas fa-paper-plane"></i><span>Contact</span></button>
+      <a class="btn icon" href="classic.html" title="Classic view" aria-label="Classic view"><i class="fas fa-table-list"></i></a>
+    </div>
+  </header>
+
+  <section id="intro">
+    <p class="eyebrow">Hi, I'm</p>
+    <h1>Nikhil Kumar</h1>
+    <p class="role">Associate Software Engineer @ KloudGin</p>
+    <p class="tag">Backend performance <b>·</b> <em class="ai">AI</em> <b>·</b> <em class="sec">Security</em></p>
+    <div class="links">
+      <a href="https://github.com/Nikhil-K-u" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a>
+      <a href="https://www.linkedin.com/in/nkupa/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+      <a data-resume download aria-label="Download resume"><i class="fas fa-file-arrow-down"></i></a>
+    </div>
+  </section>
+  <div id="hint"><span>Scroll to walk</span><i class="fas fa-chevron-down"></i></div>
+
+  <div id="progress" aria-hidden="true"><span></span></div>
+
+  <section id="chooser" aria-label="Choose a path">
+    <h2>Pick a path</h2>
+    <div class="choices"></div>
+    <p class="small">Or click a sign. You can come back and take another.</p>
+  </section>
+
+  <aside id="near" aria-live="polite">
+    <div class="kicker"></div>
+    <h3></h3>
+    <p></p>
+    <button class="btn"><span>Open</span> <i class="fas fa-arrow-right"></i></button>
+  </aside>
+
+  <button id="back"><i class="fas fa-arrow-rotate-left"></i> Back to the fork</button>
+  <div id="tooltip" role="tooltip"></div>
+  <div id="bubble"></div>
+  <div id="toast" role="status"></div>
+
+  <dialog id="panel">
+    <header>
+      <div id="panel-kicker" class="kicker"></div>
+      <button class="close" data-close aria-label="Close"><i class="fas fa-xmark"></i></button>
+    </header>
+    <h2 id="panel-title"></h2>
+    <div id="panel-tags" class="tags"></div>
+    <div id="panel-body"></div>
+    <div class="panel-actions">
+      <a id="panel-link" class="btn ghost" target="_blank" rel="noopener" hidden><i class="fas fa-arrow-up-right-from-square"></i> <span></span></a>
+      <a id="panel-story" class="btn ghost" hidden><i class="fas fa-book-open"></i> <span></span></a>
+    </div>
+  </dialog>
+
+  <dialog id="contact">
+    <header>
+      <div class="kicker"><i class="fas fa-paper-plane"></i> Contact</div>
+      <button class="close" data-close aria-label="Close"><i class="fas fa-xmark"></i></button>
+    </header>
+    <h2>Let's talk</h2>
+    <p class="muted">Open to AI, security and backend roles. Based in Hyderabad, happy to work remote or relocate.</p>
+    <div class="contact-grid">
+      <a href="mailto:nikhilnkup@gmail.com"><i class="fas fa-envelope"></i> nikhilnkup@gmail.com</a>
+      <button id="copy-email" type="button"><i class="fas fa-copy"></i> Copy email</button>
+      <a href="https://www.linkedin.com/in/nkupa/" target="_blank" rel="noopener"><i class="fab fa-linkedin"></i> LinkedIn</a>
+      <a href="https://github.com/Nikhil-K-u" target="_blank" rel="noopener"><i class="fab fa-github"></i> GitHub</a>
+      <a id="contact-resume" data-resume download><i class="fas fa-file-arrow-down"></i> <span>Download resume</span></a>
+      <a id="contact-story" hidden><i class="fas fa-book-open"></i> <span></span></a>
+      <a href="tel:+917327883029"><i class="fas fa-phone"></i> +91 73278 83029</a>
+    </div>
+    <form id="contact-form">
+      <div class="row">
+        <input name="name" placeholder="Your name" required autocomplete="name" />
+        <input name="email" type="email" placeholder="Your email" autocomplete="email" />
+      </div>
+      <input name="subject" placeholder="Subject" />
+      <textarea name="message" rows="4" placeholder="Message" required></textarea>
+      <button class="btn" type="submit"><i class="fas fa-paper-plane"></i> Write email</button>
+      <p class="small">Opens your email app with this message filled in.</p>
+    </form>
+  </dialog>
+
+  <noscript><p class="noscript">This page needs JavaScript. <a href="classic.html">Open the classic portfolio</a>.</p></noscript>
+
+  <script type="module" src="world/main.js"></script>
 </body>
 </html>

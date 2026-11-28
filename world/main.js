@@ -1,0 +1,258 @@
+import * as THREE from 'three';
+import { profile, mainStops, paths } from './data.js';
+import { buildTerrain, mainCurve, pathCurves, frameAt, FORK } from './terrain.js';
+import { Robot } from './robot.js';
+import { buildStations, buildSignposts } from './stations.js';
+import { initUI } from './ui.js';
+
+// Scroll distance, in screen heights, for the main road and for each path.
+const MAIN_LEN = 6;
+const PATH_LEN = 9;
+const MAIN_COLOR = 0x9fb6ff;
+
+// labels are drawn with Inter, so wait briefly for it before building them
+await Promise.race([
+  Promise.all([document.fonts.load('700 34px Inter'), document.fonts.load('500 20px Inter'), document.fonts.load('800 64px Inter')]),
+  new Promise((r) => setTimeout(r, 1500)),
+]).catch(() => {});
+
+const canvas = document.getElementById('world');
+const spacer = document.getElementById('scroll-space');
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 400);
+// soft fill light that travels with the camera, so the robot's back isn't flat
+const fill = new THREE.PointLight(0xb8c8ff, 14, 22, 1.4);
+fill.position.set(0, 1, 1);
+camera.add(fill);
+scene.add(camera);
+
+const pathColors = Object.fromEntries(Object.entries(paths).map(([k, p]) => [k, p.color]));
+const { roads, dust } = buildTerrain(scene, pathColors);
+const robot = new Robot(MAIN_COLOR);
+scene.add(robot.group);
+const stations = buildStations(scene, mainStops, paths);
+const signs = buildSignposts(scene, paths);
+
+const state = {
+  branch: null,   // chosen path key, or null before the fork
+  s: 0,           // smoothed scroll position, in screen heights
+  hover: null,
+};
+
+const ui = initUI({ profile, paths, onChoose: choose, onBack: backToFork, onStart: () => scrollToS(0) });
+
+// ---------- scroll ----------
+const vh = () => window.innerHeight;
+function totalLen() { return MAIN_LEN + (state.branch ? PATH_LEN : 0); }
+function updateSpacer() { spacer.style.height = `${(totalLen() + 1) * vh()}px`; }
+function targetS() { return window.scrollY / vh(); }
+function scrollToS(s, behavior = 'smooth') { window.scrollTo({ top: s * vh(), behavior }); }
+
+function choose(key) {
+  if (!paths[key]) return;
+  if (state.branch && state.branch !== key && state.s > MAIN_LEN - 0.01) {
+    // switching paths: hop back to the fork first so the robot doesn't jump
+    scrollToS(MAIN_LEN, 'instant');
+    state.s = MAIN_LEN;
+  }
+  state.branch = key;
+  updateSpacer();
+  history.replaceState(null, '', `#${key}`);
+  requestAnimationFrame(() => scrollToS(MAIN_LEN + 0.9));
+}
+function backToFork() { scrollToS(MAIN_LEN - 0.05); }
+
+// where the robot is for a given scroll position
+function locate(s) {
+  if (!state.branch || s <= MAIN_LEN) {
+    return { ...frameAt(mainCurve, Math.max(0, s) / MAIN_LEN), path: 'main', u: Math.max(0, s) / MAIN_LEN };
+  }
+  const u = Math.min(1, (s - MAIN_LEN) / PATH_LEN);
+  return { ...frameAt(pathCurves[state.branch], u), path: state.branch, u };
+}
+
+// ---------- pointer interaction ----------
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2(9, 9);
+let pointerPx = { x: 0, y: 0 };
+const targets = [...stations.map((s) => s.hit), ...signs];
+robot.group.traverse((o) => { if (o.isMesh) targets.push(o); });
+
+canvas.addEventListener('pointermove', (e) => {
+  pointer.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+  pointerPx = { x: e.clientX, y: e.clientY };
+});
+canvas.addEventListener('pointerleave', () => pointer.set(9, 9));
+canvas.addEventListener('click', (e) => {
+  pointer.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+  const hit = pick();
+  if (!hit) return;
+  if (hit.choose) choose(hit.choose);
+  else if (hit.robot) { const p = robotScreen(); ui.robotSay(p.x, p.y); }
+  else if (hit.entry) ui.openStop(hit.entry);
+});
+
+function pick() {
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(targets, false);
+  return hits.length ? hits[0].object.userData : null;
+}
+
+const tmp = new THREE.Vector3();
+function robotScreen() {
+  tmp.copy(robot.group.position).add(new THREE.Vector3(0, 2.7, 0)).project(camera);
+  return { x: (tmp.x + 1) / 2 * window.innerWidth, y: (1 - tmp.y) / 2 * window.innerHeight };
+}
+
+// ---------- resize ----------
+window.addEventListener('resize', () => {
+  const s = state.s;
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  updateSpacer();
+  scrollToS(s, 'instant');
+});
+
+// ---------- camera ----------
+const camPos = new THREE.Vector3();
+const camLook = new THREE.Vector3();
+const wantPos = new THREE.Vector3();
+const wantLook = new THREE.Vector3();
+const UP = new THREE.Vector3(0, 1, 0);
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+function placeCamera(loc, s, dt, first) {
+  const { p, t, side } = loc;
+  // follow view: behind and above the robot, looking ahead
+  wantPos.copy(p).addScaledVector(t, -7).addScaledVector(UP, 3.6).addScaledVector(side, 1.2);
+  wantLook.copy(p).addScaledVector(t, 6).addScaledVector(UP, 1.2);
+
+  // intro: start in front of the robot so it can wave at the visitor
+  const k0 = 1 - smooth(0, 0.8, s);
+  if (k0 > 0) {
+    tmp.copy(p).addScaledVector(t, 5.5).addScaledVector(UP, 2.1).addScaledVector(side, -1.6);
+    wantPos.lerp(tmp, k0);
+    tmp.copy(p).addScaledVector(UP, 1.6);
+    wantLook.lerp(tmp, k0);
+  }
+
+  // fork: rise up to show all three paths before one is picked
+  const kf = state.branch && s > MAIN_LEN ? smooth(MAIN_LEN + 0.8, MAIN_LEN, s) : smooth(MAIN_LEN - 1.2, MAIN_LEN - 0.2, s);
+  if (kf > 0) {
+    tmp.set(FORK.x, 15, FORK.z + 9);
+    wantPos.lerp(tmp, kf * 0.85);
+    tmp.set(FORK.x, 0, FORK.z - 24);
+    wantLook.lerp(tmp, kf * 0.85);
+  }
+
+  if (first) { camPos.copy(wantPos); camLook.copy(wantLook); }
+  const a = 1 - Math.exp(-dt * 5);
+  camPos.lerp(wantPos, a);
+  camLook.lerp(wantLook, a);
+  camera.position.copy(camPos);
+  camera.lookAt(camLook);
+}
+
+// ---------- loop ----------
+const clock = new THREE.Clock();
+let first = true;
+let lastPos = new THREE.Vector3();
+let frames = 0, fpsStart = 0, fpsChecked = false;
+
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const time = clock.elapsedTime;
+
+  // ease the robot toward the scroll position
+  const goal = Math.min(targetS(), totalLen());
+  state.s = first ? goal : THREE.MathUtils.damp(state.s, goal, 4, dt);
+  if (Math.abs(state.s - goal) < 0.0005) state.s = goal;
+  const loc = locate(state.s);
+
+  robot.group.position.copy(loc.p);
+  robot.group.rotation.y = Math.atan2(loc.t.x, loc.t.z);
+  const moved = first ? 0 : lastPos.distanceTo(loc.p);
+  lastPos.copy(loc.p);
+  const onBranch = loc.path !== 'main';
+  robot.setAccent(onBranch ? paths[loc.path].color : MAIN_COLOR);
+  robot.update(dt, moved, time, state.s < 0.25);
+
+  placeCamera(loc, state.s, dt, first);
+  first = false;
+
+  // emphasise the chosen path, dim the others
+  for (const [key, road] of Object.entries(roads)) {
+    const lit = key === 'main' || !state.branch || key === state.branch;
+    const op = THREE.MathUtils.damp(road.userData.edgeMat.opacity, lit ? 0.95 : 0.2, 4, dt);
+    road.userData.edgeMat.opacity = op;
+  }
+
+  // animate stations, grow the hovered one
+  const hovered = ui.isOpen() ? null : pick();
+  const hoverEntry = hovered && hovered.entry;
+  for (const st of stations) {
+    st.animate(time);
+    const want = st === hoverEntry ? 1.15 : 1;
+    st.lift.scale.setScalar(THREE.MathUtils.damp(st.lift.scale.x, want, 10, dt));
+  }
+  for (const sign of signs) {
+    const want = hovered && hovered.choose === sign.userData.choose ? 1.12 : 1;
+    sign.scale.setScalar(THREE.MathUtils.damp(sign.scale.x, want, 10, dt));
+  }
+  canvas.style.cursor = hovered ? 'pointer' : '';
+  ui.setTooltip(
+    hovered ? (hovered.entry ? hovered.entry.title : hovered.choose ? `Take the ${paths[hovered.choose].label} path` : 'Say hi') : '',
+    pointerPx.x, pointerPx.y,
+  );
+
+  // card for the stop the robot is standing next to
+  // (biased a little ahead, so the card appears while the stop is still in view)
+  let nearest = null, best = 0.06;
+  for (const st of stations) {
+    if (st.path !== loc.path) continue;
+    const d = Math.abs(st.u - 0.03 - loc.u);
+    if (d < best) { best = d; nearest = st; }
+  }
+  ui.showNear(nearest);
+
+  const rs = robotScreen();
+  ui.placeBubble(rs.x, rs.y);
+  dust.rotation.y = Math.sin(time * 0.05) * 0.02;
+
+  ui.setState({
+    s: state.s, mainLen: MAIN_LEN, branch: state.branch, onBranch,
+    progress: state.s / (MAIN_LEN + PATH_LEN),
+  });
+
+  renderer.render(scene, camera);
+
+  // if the device struggles, offer the classic page
+  if (!fpsChecked && time > 1.5) {
+    if (!fpsStart) fpsStart = time;
+    frames++;
+    if (time - fpsStart > 3) {
+      fpsChecked = true;
+      if (frames / (time - fpsStart) < 24) ui.toast('Running slowly? <a href="classic.html">Switch to the classic view</a>', 8000);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---------- start ----------
+updateSpacer();
+const startPath = location.hash.slice(1);
+if (paths[startPath]) {
+  state.branch = startPath;
+  updateSpacer();
+  scrollToS(MAIN_LEN + 0.9, 'instant');
+}
+document.body.classList.add('ready');
+requestAnimationFrame(frame);
