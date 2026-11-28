@@ -12,7 +12,7 @@ const ROBOT_LINES = [
   'Beep boop. I run on JavaScript and good vibes.',
 ];
 
-export function initUI({ profile, paths, onChoose, onBack, onStart }) {
+export function initUI({ profile, paths, onChoose, onBack, onStart, onOpen = () => {} }) {
   const panel = $('#panel');
   const contact = $('#contact');
   const near = $('#near');
@@ -73,7 +73,7 @@ export function initUI({ profile, paths, onChoose, onBack, onStart }) {
       story.href = paths[pathKey].story;
       story.querySelector('span').textContent = `Full ${paths[pathKey].label} story`;
     }
-    if (!panel.open) panel.showModal();
+    if (!panel.open) { panel.showModal(); onOpen(); }
     panel.scrollTop = 0;
   }
 

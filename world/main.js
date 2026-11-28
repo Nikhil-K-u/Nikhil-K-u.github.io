@@ -4,6 +4,8 @@ import { buildTerrain, mainCurve, pathCurves, frameAt, FORK } from './terrain.js
 import { Robot } from './robot.js';
 import { buildStations, buildSignposts } from './stations.js';
 import { initUI } from './ui.js';
+import { createMinimap } from './minimap.js';
+import * as sound from './sound.js';
 
 // Scroll distance, in screen heights, for the main road and for each path.
 const MAIN_LEN = 6;
@@ -50,7 +52,16 @@ const state = {
   hover: null,
 };
 
-const ui = initUI({ profile, paths, onChoose: choose, onBack: backToFork, onStart: () => scrollToS(0) });
+const ui = initUI({ profile, paths, onChoose: choose, onBack: backToFork, onStart: () => scrollToS(0), onOpen: sound.chime });
+const drawMap = createMinimap(document.getElementById('minimap'), paths, stations, choose);
+
+const soundBtn = document.getElementById('sound');
+soundBtn.addEventListener('click', () => {
+  const on = sound.toggleSound();
+  soundBtn.classList.toggle('on', on);
+  soundBtn.setAttribute('aria-pressed', String(on));
+  soundBtn.querySelector('i').className = `fas ${on ? 'fa-volume-high' : 'fa-volume-xmark'}`;
+});
 
 // ---------- scroll ----------
 const vh = () => window.innerHeight;
@@ -66,6 +77,7 @@ function choose(key) {
     scrollToS(MAIN_LEN, 'instant');
     state.s = MAIN_LEN;
   }
+  if (state.branch !== key) sound.choosePath();
   state.branch = key;
   updateSpacer();
   history.replaceState(null, '', `#${key}`);
@@ -187,7 +199,25 @@ function frame() {
   lastPos.copy(loc.p);
   const onBranch = loc.path !== 'main';
   robot.setAccent(onBranch ? paths[loc.path].color : MAIN_COLOR);
-  robot.update(dt, moved, time, state.s < 0.25);
+  // card for the stop the robot is standing next to
+  // (biased a little ahead, so the card appears while the stop is still in view)
+  let nearest = null, best = 0.06;
+  for (const st of stations) {
+    if (st.path !== loc.path) continue;
+    const d = Math.abs(st.u - 0.03 - loc.u);
+    if (d < best) { best = d; nearest = st; }
+  }
+  ui.showNear(nearest);
+
+  // turn the robot's head toward the stop it's passing
+  let lookYaw = null;
+  if (nearest) {
+    tmp.copy(nearest.worldPos).sub(loc.p);
+    const yaw = Math.atan2(tmp.x, tmp.z) - robot.group.rotation.y;
+    lookYaw = THREE.MathUtils.clamp(Math.atan2(Math.sin(yaw), Math.cos(yaw)), -1.1, 1.1);
+  }
+  robot.update(dt, moved, time, state.s < 0.25, lookYaw);
+  if (robot.stepped) sound.step();
 
   placeCamera(loc, state.s, dt, first);
   first = false;
@@ -217,19 +247,11 @@ function frame() {
     pointerPx.x, pointerPx.y,
   );
 
-  // card for the stop the robot is standing next to
-  // (biased a little ahead, so the card appears while the stop is still in view)
-  let nearest = null, best = 0.06;
-  for (const st of stations) {
-    if (st.path !== loc.path) continue;
-    const d = Math.abs(st.u - 0.03 - loc.u);
-    if (d < best) { best = d; nearest = st; }
-  }
-  ui.showNear(nearest);
 
   const rs = robotScreen();
   ui.placeBubble(rs.x, rs.y);
   dust.rotation.y = Math.sin(time * 0.05) * 0.02;
+  drawMap(loc.p, state.branch, time);
 
   ui.setState({
     s: state.s, mainLen: MAIN_LEN, branch: state.branch, onBranch,

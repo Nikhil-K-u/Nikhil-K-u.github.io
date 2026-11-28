@@ -55,6 +55,7 @@
     <div class="actions">
       <a class="btn ghost" id="hud-resume" data-resume download title="Download resume"><i class="fas fa-file-arrow-down"></i><span>Resume</span></a>
       <button class="btn" data-open="contact"><i class="fas fa-paper-plane"></i><span>Contact</span></button>
+      <button class="btn icon" id="sound" title="Sound" aria-label="Sound" aria-pressed="false"><i class="fas fa-volume-xmark"></i></button>
       <a class="btn icon" href="classic.html" title="Classic view" aria-label="Classic view"><i class="fas fa-table-list"></i></a>
     </div>
   </header>
@@ -73,6 +74,7 @@
   <div id="hint"><span>Scroll to walk</span><i class="fas fa-chevron-down"></i></div>
 
   <div id="progress" aria-hidden="true"><span></span></div>
+  <canvas id="minimap" title="Map: click a path to go there" aria-label="Map of the paths"></canvas>
 
   <section id="chooser" aria-label="Choose a path">
     <h2>Pick a path</h2>
