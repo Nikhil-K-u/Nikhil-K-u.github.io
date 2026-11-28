@@ -94,16 +94,20 @@ export class Robot {
   setAccent(hex) { this.targetAccent.set(hex); }
 
   // speed: distance moved this frame (world units), dt: seconds
-  update(dt, speed, time, waving) {
+  // lookYaw: head turn (radians) toward something nearby, or null
+  update(dt, speed, time, waving, lookYaw = null) {
     const walk = THREE.MathUtils.clamp(speed / (dt || 1) / 6, 0, 1);
+    const before = Math.sin(this.phase);
     this.phase += speed * 2.2;
+    this.stepped = walk > 0.15 && Math.sign(before) !== Math.sign(Math.sin(this.phase));
     const swing = Math.sin(this.phase) * 0.7 * walk;
     this.legs[0].rotation.x = swing;
     this.legs[1].rotation.x = -swing;
     this.arms[0].rotation.x = -swing * 0.8;
     this.arms[1].rotation.x = swing * 0.8;
     this.body.position.y = 1.15 + Math.abs(Math.sin(this.phase)) * 0.06 * walk + Math.sin(time * 2) * 0.025 * (1 - walk);
-    this.head.rotation.y = Math.sin(time * 0.7) * 0.25 * (1 - walk);
+    const idleLook = Math.sin(time * 0.7) * 0.25 * (1 - walk);
+    this.head.rotation.y = THREE.MathUtils.damp(this.head.rotation.y, lookYaw ?? idleLook, 5, dt);
 
     // wave with the right arm when idle at the start
     this.wave = THREE.MathUtils.damp(this.wave, waving && walk < 0.1 ? 1 : 0, 4, dt);
