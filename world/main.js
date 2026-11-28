@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { profile, mainStops, paths } from './data.js';
 import { buildTerrain, mainCurve, pathCurves, frameAt, FORK } from './terrain.js';
 import { Robot } from './robot.js';
-import { buildStations, buildSignposts } from './stations.js';
+import { buildStations, buildSignposts, buildEndSigns } from './stations.js';
 import { initUI } from './ui.js';
 import { createMinimap } from './minimap.js';
 import * as sound from './sound.js';
@@ -45,6 +45,7 @@ const robot = new Robot(MAIN_COLOR);
 scene.add(robot.group);
 const stations = buildStations(scene, mainStops, paths);
 const signs = buildSignposts(scene, paths);
+const endSigns = buildEndSigns(scene, paths);
 
 const state = {
   branch: null,   // chosen path key, or null before the fork
@@ -52,7 +53,7 @@ const state = {
   hover: null,
 };
 
-const ui = initUI({ profile, paths, onChoose: choose, onBack: backToFork, onStart: () => scrollToS(0), onOpen: sound.chime });
+const ui = initUI({ profile, paths, onChoose: choose, onRoute: route, onBack: backToFork, onStart: () => scrollToS(0), onOpen: sound.chime });
 const drawMap = createMinimap(document.getElementById('minimap'), paths, stations, choose);
 
 const soundBtn = document.getElementById('sound');
@@ -83,6 +84,24 @@ function choose(key) {
   history.replaceState(null, '', `#${key}`);
   requestAnimationFrame(() => scrollToS(MAIN_LEN + 0.9));
 }
+// From the end of a path: fade out, jump, fade back in.
+function warp(fn) {
+  document.body.classList.add('warp');
+  setTimeout(() => {
+    fn();
+    first = true; // snap robot and camera instead of easing across the map
+    setTimeout(() => document.body.classList.remove('warp'), 400);
+  }, 320);
+}
+function route(to) {
+  if (to === 'home') return warp(() => { scrollToS(0, 'instant'); state.s = 0; });
+  if (!paths[to]) return;
+  warp(() => {
+    scrollToS(MAIN_LEN, 'instant');
+    state.s = MAIN_LEN;
+    choose(to);
+  });
+}
 function backToFork() { scrollToS(MAIN_LEN - 0.05); }
 
 // where the robot is for a given scroll position
@@ -98,7 +117,7 @@ function locate(s) {
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2(9, 9);
 let pointerPx = { x: 0, y: 0 };
-const targets = [...stations.map((s) => s.hit), ...signs];
+const targets = [...stations.map((s) => s.hit), ...signs, ...endSigns];
 robot.group.traverse((o) => { if (o.isMesh) targets.push(o); });
 
 canvas.addEventListener('pointermove', (e) => {
@@ -110,7 +129,8 @@ canvas.addEventListener('click', (e) => {
   pointer.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
   const hit = pick();
   if (!hit) return;
-  if (hit.choose) choose(hit.choose);
+  if (hit.route) route(hit.route);
+  else if (hit.choose) choose(hit.choose);
   else if (hit.robot) { const p = robotScreen(); ui.robotSay(p.x, p.y); }
   else if (hit.entry) ui.openStop(hit.entry);
 });
@@ -207,7 +227,8 @@ function frame() {
     const d = Math.abs(st.u - 0.03 - loc.u);
     if (d < best) { best = d; nearest = st; }
   }
-  ui.showNear(nearest);
+  const atEnd = state.branch && state.s > MAIN_LEN + PATH_LEN - 0.5;
+  ui.showNear(atEnd ? null : nearest); // the end routes take over at the very end
 
   // turn the robot's head toward the stop it's passing
   let lookYaw = null;
@@ -237,13 +258,13 @@ function frame() {
     const want = st === hoverEntry ? 1.15 : 1;
     st.lift.scale.setScalar(THREE.MathUtils.damp(st.lift.scale.x, want, 10, dt));
   }
-  for (const sign of signs) {
-    const want = hovered && hovered.choose === sign.userData.choose ? 1.12 : 1;
+  for (const sign of [...signs, ...endSigns]) {
+    const want = hovered && hovered === sign.userData ? 1.12 : 1;
     sign.scale.setScalar(THREE.MathUtils.damp(sign.scale.x, want, 10, dt));
   }
   canvas.style.cursor = hovered ? 'pointer' : '';
   ui.setTooltip(
-    hovered ? (hovered.entry ? hovered.entry.title : hovered.choose ? `Take the ${paths[hovered.choose].label} path` : 'Say hi') : '',
+    hovered ? (hovered.entry ? hovered.entry.title : hovered.routeLabel ? hovered.routeLabel : hovered.choose ? `Take the ${paths[hovered.choose].label} path` : 'Say hi') : '',
     pointerPx.x, pointerPx.y,
   );
 
@@ -254,7 +275,7 @@ function frame() {
   drawMap(loc.p, state.branch, time);
 
   ui.setState({
-    s: state.s, mainLen: MAIN_LEN, branch: state.branch, onBranch,
+    s: state.s, mainLen: MAIN_LEN, pathLen: PATH_LEN, branch: state.branch, onBranch,
     progress: state.s / (MAIN_LEN + PATH_LEN),
   });
 

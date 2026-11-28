@@ -12,7 +12,7 @@ const ROBOT_LINES = [
   'Beep boop. I run on JavaScript and good vibes.',
 ];
 
-export function initUI({ profile, paths, onChoose, onBack, onStart, onOpen = () => {} }) {
+export function initUI({ profile, paths, onChoose, onRoute, onBack, onStart, onOpen = () => {} }) {
   const panel = $('#panel');
   const contact = $('#contact');
   const near = $('#near');
@@ -50,6 +50,24 @@ export function initUI({ profile, paths, onChoose, onBack, onStart, onOpen = () 
     if (b) onChoose(b.dataset.path);
   });
   $('#back').addEventListener('click', onBack);
+
+  // ---- routes at the end of a path ----
+  const ends = $('#ends');
+  let endsFor = null;
+  ends.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-route]');
+    if (b) onRoute(b.dataset.route);
+  });
+  function renderEnds(branch) {
+    if (branch === endsFor) return;
+    endsFor = branch;
+    if (!branch) return;
+    ends.querySelector('a[data-resume]').href = paths[branch].resume;
+    ends.querySelector('.choices').innerHTML =
+      `<button class="choice" data-route="home" style="--c:#9fb6ff"><i class="fas fa-house"></i><strong>Home</strong><span>Back to the start</span></button>` +
+      Object.entries(paths).filter(([k]) => k !== branch).map(([k, p]) => `
+        <button class="choice" data-route="${k}" style="--c:${p.css}"><i class="fas ${PATH_ICONS[k]}"></i><strong>${p.label}</strong><span>${p.intro}</span></button>`).join('');
+  }
 
   // ---- detail panel ----
   function openStop(entry) {
@@ -150,12 +168,15 @@ export function initUI({ profile, paths, onChoose, onBack, onStart, onOpen = () 
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
   }
 
-  function setState({ s, mainLen, branch, onBranch, progress }) {
+  function setState({ s, mainLen, pathLen, branch, onBranch, progress }) {
     $('#intro').style.opacity = String(Math.max(0, 1 - s * 1.8));
     $('#intro').style.pointerEvents = s > 0.3 ? 'none' : '';
     $('#hint').style.opacity = s > 0.15 ? '0' : '1';
     const atFork = (!branch && s > mainLen - 0.45) || (branch && Math.abs(s - mainLen) < 0.35);
     chooser.classList.toggle('show', !!atFork);
+    renderEnds(branch);
+    const atEnd = !!onBranch && s > mainLen + pathLen - 0.5;
+    ends.classList.toggle('show', atEnd);
     $('#back').classList.toggle('show', !!onBranch && s > mainLen + 0.6);
     const active = onBranch ? branch : (s < 0.3 ? 'start' : null);
     chips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c.dataset.go === active));

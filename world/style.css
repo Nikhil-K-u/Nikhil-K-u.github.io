@@ -111,13 +111,13 @@ body.ready #loader { opacity: 0; pointer-events: none; }
 #progress span { display: block; width: 100%; height: 100%; background: var(--c); transform-origin: top; transform: scaleY(0); }
 
 /* ---------- chooser ---------- */
-#chooser {
+#chooser, #ends {
   position: fixed; left: 50%; bottom: 26px; z-index: 6; width: min(760px, calc(100vw - 32px));
   transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: all 0.35s ease;
   text-align: center;
 }
-#chooser.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
-#chooser h2 { margin: 0 0 12px; font-size: 22px; font-weight: 800; text-shadow: 0 2px 12px #000; }
+#chooser.show, #ends.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+#chooser h2, #ends h2 { margin: 0 0 12px; font-size: 22px; font-weight: 800; text-shadow: 0 2px 12px #000; }
 .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .choice {
   display: grid; gap: 4px; justify-items: center; padding: 16px 14px; border-radius: var(--radius); text-align: center;
@@ -253,7 +253,7 @@ dialog h2 { margin: 6px 0 10px; font-size: 26px; letter-spacing: -0.01em; }
   #intro .tag { font-size: 14px; }
   #progress, #minimap { display: none; }
   #chooser { bottom: 14px; }
-  #chooser h2 { font-size: 18px; margin-bottom: 8px; }
+  #chooser h2, #ends h2 { font-size: 18px; margin-bottom: 8px; }
   .choices { gap: 6px; }
   .choice { padding: 12px 6px; }
   .choice span { display: none; }
@@ -272,4 +272,13 @@ dialog h2 { margin: 6px 0 10px; font-size: 26px; letter-spacing: -0.01em; }
 @media (max-width: 760px) {
   #intro { top: 11%; }
   #intro h1 { font-size: 40px; }
+}
+
+.linkish { background: none; border: 0; padding: 0; color: var(--main); text-decoration: underline; font-size: inherit; }
+#ends .small a { color: var(--main); }
+body.warp::after { content: ''; position: fixed; inset: 0; z-index: 40; background: var(--bg); animation: warp 0.7s ease; pointer-events: none; }
+@keyframes warp { 0% { opacity: 0; } 45%, 55% { opacity: 1; } 100% { opacity: 0; } }
+@media (max-width: 760px) {
+  #ends { bottom: 14px; }
+  #ends .choice span, #ends .small { display: none; }
 }
