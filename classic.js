@@ -1,6 +1,7 @@
 // Classic page: renders the same content as the 3D world from world/data.js,
 // so both views always say the same thing.
 import { profile, mainStops, paths } from './world/data.js';
+import { track } from './analytics.js';
 
 const $ = (s) => document.querySelector(s);
 const ICONS = { ai: 'fa-brain', security: 'fa-shield-halved', software: 'fa-server' };
@@ -49,7 +50,7 @@ function applyFilter(f) {
   });
   document.querySelectorAll('.project').forEach((c) => { c.hidden = f !== 'all' && c.dataset.path !== f; });
 }
-filters.addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (b) applyFilter(b.dataset.f); });
+filters.addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (b) { applyFilter(b.dataset.f); track(`classic/filter-${b.dataset.f}`); } });
 
 // clicking a path card filters projects and scrolls to them
 $('#path-grid').addEventListener('click', (e) => {
@@ -57,6 +58,7 @@ $('#path-grid').addEventListener('click', (e) => {
   const card = e.target.closest('.path');
   if (!card) return;
   applyFilter(card.dataset.path);
+  track(`classic/path-${card.dataset.path}`);
   $('#projects').scrollIntoView({ behavior: 'smooth' });
 });
 $('#path-grid').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('path')) e.target.click(); });
@@ -77,6 +79,7 @@ $('#project-grid').addEventListener('click', (e) => {
     (s.link ? `<a class="btn ghost small" href="${s.link.href}" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> ${s.link.label}</a>` : '') +
     `<a class="btn ghost small" href="${p.story}"><i class="fas fa-book-open"></i> Full ${p.label} story</a>`;
   dlg.showModal();
+  track(`classic/open-${s.id}`);
 });
 dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());

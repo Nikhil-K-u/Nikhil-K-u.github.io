@@ -6,6 +6,7 @@ import { buildStations, buildSignposts, buildEndSigns } from './stations.js';
 import { initUI } from './ui.js';
 import { createMinimap } from './minimap.js';
 import * as sound from './sound.js';
+import { track } from '../analytics.js';
 
 // Scroll distance, in screen heights, for the main road and for each path.
 const MAIN_LEN = 6;
@@ -78,7 +79,7 @@ function choose(key) {
     scrollToS(MAIN_LEN, 'instant');
     state.s = MAIN_LEN;
   }
-  if (state.branch !== key) sound.choosePath();
+  if (state.branch !== key) { sound.choosePath(); track(`path/${key}`); }
   state.branch = key;
   updateSpacer();
   history.replaceState(null, '', `#${key}`);

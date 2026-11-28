@@ -1,6 +1,8 @@
 // HTML overlay: header, intro, path chooser, nearby card, detail panel,
 // contact panel, tooltip and toasts. The 3D scene calls into this module.
 
+import { track } from '../analytics.js';
+
 const $ = (sel) => document.querySelector(sel);
 
 const PATH_ICONS = { ai: 'fa-brain', security: 'fa-shield-halved', software: 'fa-server', main: 'fa-route' };
@@ -91,7 +93,8 @@ export function initUI({ profile, paths, onChoose, onRoute, onBack, onStart, onO
       story.href = paths[pathKey].story;
       story.querySelector('span').textContent = `Full ${paths[pathKey].label} story`;
     }
-    if (!panel.open) { panel.showModal(); onOpen(); }
+    if (!panel.open) { panel.showModal(); onOpen(entry); }
+    track(`open/${entry.id}`);
     panel.scrollTop = 0;
   }
 
@@ -104,6 +107,7 @@ export function initUI({ profile, paths, onChoose, onRoute, onBack, onStart, onO
     st.hidden = !p;
     if (p) { st.href = p.story; st.querySelector('span').textContent = `Read the ${p.label} story`; }
     contact.style.setProperty('--c', p ? p.css : '#9fb6ff');
+    track(`contact/open${p ? '-' + pathKey : ''}`);
     if (panel.open) panel.close();
     if (!contact.open) contact.showModal();
   }
