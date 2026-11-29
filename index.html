@@ -89,11 +89,12 @@
   <header class="hud">
     <button class="logo" data-go="start" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to start">NK</button>
     <nav id="chips" aria-label="Paths"></nav>
-    <div class="actions">
+    <button class="btn icon" id="hud-menu" aria-label="Menu" aria-expanded="false" aria-controls="hud-actions"><i class="fas fa-bars"></i></button>
+    <div class="actions" id="hud-actions">
       <button class="btn ghost" data-tour title="60-second guided tour"><i class="fas fa-play"></i><span>Tour</span></button>
       <a class="btn ghost" id="hud-resume" data-resume download title="Download resume"><i class="fas fa-file-arrow-down"></i><span>Resume</span></a>
       <button class="btn" data-open="contact"><i class="fas fa-paper-plane"></i><span>Contact</span></button>
-      <button class="btn icon" id="theme" title="Switch to day" aria-label="Toggle day and night"><i class="fas fa-sun"></i></button>
+      <button class="btn icon" id="theme" title="Switch to day" aria-label="Day / night"><i class="fas fa-sun"></i></button>
       <button class="btn icon" id="sound" title="Sound" aria-label="Sound" aria-pressed="false"><i class="fas fa-volume-xmark"></i></button>
       <a class="btn icon" href="classic.html" title="Classic view" aria-label="Classic view"><i class="fas fa-table-list"></i></a>
     </div>

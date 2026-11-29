@@ -381,3 +381,22 @@ if (paths[startPath]) {
 }
 document.body.classList.add('ready');
 requestAnimationFrame(frame);
+
+// ---- phone header: the action buttons fold into a menu ----
+{
+  const hud = document.querySelector('.hud');
+  const menuBtn = document.getElementById('hud-menu');
+  const setOpen = (open) => {
+    hud.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.querySelector('i').className = `fas ${open ? 'fa-xmark' : 'fa-bars'}`;
+  };
+  menuBtn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!hud.classList.contains('open')); });
+  // close after picking an action (except the toggles), or when tapping elsewhere
+  document.getElementById('hud-actions').addEventListener('click', (e) => {
+    const b = e.target.closest('.btn');
+    if (b && b.id !== 'theme' && b.id !== 'sound') setOpen(false);
+  });
+  addEventListener('pointerdown', (e) => { if (!hud.contains(e.target)) setOpen(false); });
+  addEventListener('scroll', () => setOpen(false), { passive: true });
+}
