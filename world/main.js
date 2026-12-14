@@ -248,11 +248,12 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 // smootherstep: zero speed and zero acceleration at both ends, for unhurried moves
 const ease = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * t * (t * (t * 6 - 15) + 10); };
 // opening shot: high over the world, looking down the road toward the fork
-const AERIAL_POS = new THREE.Vector3(-16, 34, -70);
-const AERIAL_LOOK = new THREE.Vector3(0, 0, -34);
+const AERIAL_POS = new THREE.Vector3(-12, 15, -26);
+const AERIAL_LOOK = new THREE.Vector3(0, 1, -62);
 const arc = new THREE.Vector3();
 
 let introT = 0; // seconds since the world appeared
+let introK = 0; // 1 at the start of the fly-in, 0 once it lands
 function placeCamera(loc, s, dt, first) {
   const { p, t, side } = loc;
   // follow view: behind and above the robot, looking ahead
@@ -279,6 +280,7 @@ function placeCamera(loc, s, dt, first) {
 
   // opening fly-in: glide down from the aerial shot on a gentle arc
   const ki = INTRO_SECS ? 1 - ease(introT / INTRO_SECS) : 0;
+  introK = ki;
   if (ki > 0) {
     arc.set(-7, 6, 0).multiplyScalar(Math.sin(Math.PI * ki)); // bow out sideways and up mid-flight
     wantPos.lerp(AERIAL_POS, ki).add(arc);
@@ -393,6 +395,9 @@ function frame() {
   if (!calm) ambient(time);
   const wantDay = isDay ? 1 : 0;
   if (Math.abs(daylight - wantDay) > 0.001) { daylight = THREE.MathUtils.damp(daylight, wantDay, 2.5, dt); setDaylight(daylight); }
+  // thinner fog during the fly-in, so the road ahead glows through
+  const fogBase = THREE.MathUtils.lerp(0.022, 0.016, daylight);
+  scene.fog.density = fogBase * (1 - 0.5 * introK);
   drawMap(loc.p, state.branch, time);
 
   ui.setState({
