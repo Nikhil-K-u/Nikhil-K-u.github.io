@@ -101,6 +101,7 @@ function choose(key) {
     // switching paths: hop back to the fork first so the robot doesn't jump
     scrollToS(MAIN_LEN, 'instant');
     state.s = MAIN_LEN;
+    scrollVel = 0;
   }
   if (state.branch !== key) { sound.choosePath(); track(`path/${key}`); }
   state.branch = key;
@@ -285,16 +286,23 @@ function placeCamera(loc, s, dt, first) {
   }
 
   if (first) { camPos.copy(wantPos); camLook.copy(wantLook); }
-  const a = 1 - Math.exp(-dt * 5);
-  camPos.lerp(wantPos, a);
-  camLook.lerp(wantLook, a);
+  // the eye trails a little behind the position, so turns feel floaty, not jerky
+  camPos.lerp(wantPos, 1 - Math.exp(-dt * 3.2));
+  camLook.lerp(wantLook, 1 - Math.exp(-dt * 2.6));
   camera.position.copy(camPos);
+  // a slow, breathing drift, like a camera on a gimbal
+  if (!calm) {
+    const tt = clock.elapsedTime;
+    camera.position.x += Math.sin(tt * 0.31) * 0.14;
+    camera.position.y += Math.sin(tt * 0.47 + 1.3) * 0.09;
+  }
   camera.lookAt(camLook);
 }
 
 // ---------- loop ----------
 const clock = new THREE.Clock();
 let first = true;
+let scrollVel = 0;
 let lastPos = new THREE.Vector3();
 let frames = 0, fpsStart = 0, fpsChecked = false;
 
@@ -304,13 +312,25 @@ function frame() {
   introT += dt;
 
   // ease the robot toward the scroll position
+  // a critically damped spring: the robot eases into a walk and eases out
+  // to a stop, instead of jumping to full speed on the first scroll tick
   const goal = Math.min(targetS(), totalLen());
-  state.s = first ? goal : THREE.MathUtils.damp(state.s, goal, 4, dt);
-  if (Math.abs(state.s - goal) < 0.0005) state.s = goal;
+  if (first) { state.s = goal; scrollVel = 0; } else {
+    const w = 3.4;
+    scrollVel += ((goal - state.s) * w * w - 2 * w * scrollVel) * dt;
+    state.s += scrollVel * dt;
+  }
+  if (Math.abs(state.s - goal) < 0.0005 && Math.abs(scrollVel) < 0.01) { state.s = goal; scrollVel = 0; }
   const loc = locate(state.s);
 
   robot.group.position.copy(loc.p);
-  robot.group.rotation.y = Math.atan2(loc.t.x, loc.t.z);
+  // turn into bends smoothly rather than snapping to the road's direction
+  const heading = Math.atan2(loc.t.x, loc.t.z);
+  if (first) robot.group.rotation.y = heading;
+  else {
+    const dy = Math.atan2(Math.sin(heading - robot.group.rotation.y), Math.cos(heading - robot.group.rotation.y));
+    robot.group.rotation.y += dy * (1 - Math.exp(-dt * 6));
+  }
   const moved = first ? 0 : lastPos.distanceTo(loc.p);
   lastPos.copy(loc.p);
   const onBranch = loc.path !== 'main';

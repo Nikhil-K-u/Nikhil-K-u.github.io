@@ -97,7 +97,10 @@ export class Robot {
   // speed: distance moved this frame (world units), dt: seconds
   // lookYaw: head turn (radians) toward something nearby, or null
   update(dt, speed, time, waving, lookYaw = null) {
-    const walk = THREE.MathUtils.clamp(speed / (dt || 1) / 6, 0, 1);
+    // smooth the gait in and out so steps don't pop on and off
+    const rawWalk = THREE.MathUtils.clamp(speed / (dt || 1) / 6, 0, 1);
+    this.walk = THREE.MathUtils.damp(this.walk ?? 0, rawWalk, 7, dt);
+    const walk = this.walk;
     const before = Math.sin(this.phase);
     this.phase += speed * 2.2;
     this.stepped = walk > 0.15 && Math.sign(before) !== Math.sign(Math.sin(this.phase));
@@ -106,15 +109,18 @@ export class Robot {
     this.legs[1].rotation.x = -swing;
     this.arms[0].rotation.x = -swing * 0.8;
     this.arms[1].rotation.x = swing * 0.8;
-    this.body.position.y = 1.15 + Math.abs(Math.sin(this.phase)) * 0.06 * walk + Math.sin(time * 2) * 0.025 * (1 - walk);
-    const idleLook = Math.sin(time * 0.7) * 0.25 * (1 - walk);
-    this.head.rotation.y = THREE.MathUtils.damp(this.head.rotation.y, lookYaw ?? idleLook, 5, dt);
+    this.body.position.y = 1.15 + Math.abs(Math.sin(this.phase)) * 0.06 * walk + Math.sin(time * 1.6) * 0.03 * (1 - walk);
+    // lean into the walk and sway a touch from foot to foot; breathe when idle
+    this.body.rotation.x = 0.09 * walk;
+    this.body.rotation.z = Math.sin(this.phase) * 0.045 * walk + Math.sin(time * 0.8) * 0.015 * (1 - walk);
+    const idleLook = (Math.sin(time * 0.45) * 0.22 + Math.sin(time * 0.17) * 0.1) * (1 - walk);
+    this.head.rotation.y = THREE.MathUtils.damp(this.head.rotation.y, lookYaw ?? idleLook, 3, dt);
 
     // wave with the right arm when idle at the start
     this.wave = THREE.MathUtils.damp(this.wave, waving && walk < 0.1 ? 1 : 0, 4, dt);
     if (this.wave > 0.01) {
       this.arms[1].rotation.x = THREE.MathUtils.lerp(this.arms[1].rotation.x, 0, this.wave);
-      this.arms[1].rotation.z = this.wave * (2.4 + Math.sin(time * 9) * 0.35);
+      this.arms[1].rotation.z = this.wave * (2.4 + Math.sin(time * 6) * 0.32);
     } else {
       this.arms[1].rotation.z = 0;
     }
