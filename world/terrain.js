@@ -202,7 +202,7 @@ export function buildTerrain(scene, pathColors) {
   }
   flyGeo.setAttribute('position', new THREE.Float32BufferAttribute(fly, 3));
   const flyMat = new THREE.PointsMaterial({
-    map: glowTexture(), color: 0xbfd0ff, size: 0.7, transparent: true, opacity: 0.85,
+    map: glowTexture(), color: 0xbfd0ff, size: 0.5, transparent: true, opacity: 0.85,
     depthWrite: false, blending: THREE.AdditiveBlending,
   });
   flyMat.onBeforeCompile = (sh) => {
