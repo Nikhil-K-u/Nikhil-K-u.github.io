@@ -45,7 +45,7 @@ camera.add(fill);
 scene.add(camera);
 
 const pathColors = Object.fromEntries(Object.entries(paths).map(([k, p]) => [k, p.color]));
-const { roads, dust, setDaylight } = buildTerrain(scene, pathColors);
+const { roads, dust, setDaylight, tick: ambient } = buildTerrain(scene, pathColors);
 const robot = new Robot(MAIN_COLOR);
 scene.add(robot.group);
 const stations = buildStations(scene, mainStops, paths);
@@ -390,6 +390,7 @@ function frame() {
   const rs = robotScreen();
   ui.placeBubble(rs.x, rs.y);
   dust.rotation.y = Math.sin(time * 0.05) * 0.02;
+  if (!calm) ambient(time);
   const wantDay = isDay ? 1 : 0;
   if (Math.abs(daylight - wantDay) > 0.001) { daylight = THREE.MathUtils.damp(daylight, wantDay, 2.5, dt); setDaylight(daylight); }
   drawMap(loc.p, state.branch, time);

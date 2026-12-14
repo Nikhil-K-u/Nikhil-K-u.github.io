@@ -31,6 +31,9 @@ export function frameAt(curve, u) {
 }
 
 // A flat ribbon that follows a curve, with glowing edge lines and lights.
+// shared clock for the shader-driven ambient motion
+const uTime = { value: 0 };
+
 function buildRoad(curve, color, width = 2.6) {
   const group = new THREE.Group();
   const N = Math.ceil(curve.getLength() * 1.5);
@@ -76,6 +79,13 @@ function buildRoad(curve, color, width = 2.6) {
       dots.setMatrixAt(i * 2 + (s > 0 ? 1 : 0), m);
     }
   }
+  // a soft swell rolls along the lights toward the fork, like a slow heartbeat
+  dots.material.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = uTime;
+    sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float wave = pow(0.5 + 0.5 * sin(uTime * 1.1 + instanceMatrix[3].z * 0.12), 6.0);
+      transformed *= 1.0 + wave * 0.9;`);
+  };
   group.add(dots);
   group.userData = { edgeMat, dotMat: dots.material, baseColor: new THREE.Color(color) };
   return group;
@@ -127,7 +137,8 @@ export function buildTerrain(scene, pathColors) {
   const starMat = new THREE.PointsMaterial({
     color: 0xffffff, size: 0.6, sizeAttenuation: true, fog: false, transparent: true, opacity: 0.8,
   });
-  scene.add(new THREE.Points(starGeo, starMat));
+  const stars = new THREE.Points(starGeo, starMat);
+  scene.add(stars);
 
   // roads
   const roads = { main: buildRoad(mainCurve, 0x9fb6ff) };
@@ -166,11 +177,47 @@ export function buildTerrain(scene, pathColors) {
   const dust = [];
   for (let i = 0; i < 500; i++) dust.push((Math.random() - 0.5) * 120, Math.random() * 12, 10 - Math.random() * 210);
   dustGeo.setAttribute('position', new THREE.Float32BufferAttribute(dust, 3));
-  const dustPts = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+  const dustMat = new THREE.PointsMaterial({
     map: glowTexture(), color: 0x7f9cff, size: 0.35, transparent: true, opacity: 0.6,
     depthWrite: false, blending: THREE.AdditiveBlending,
-  }));
+  });
+  // the motes drift and bob on the GPU, each on its own slow rhythm
+  dustMat.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = uTime;
+    sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float ph = position.x * 0.37 + position.z * 0.21;
+      transformed.x += sin(uTime * 0.16 + ph) * 0.9;
+      transformed.y += sin(uTime * 0.23 + ph * 1.7) * 0.7;
+      transformed.z += cos(uTime * 0.13 + ph * 0.6) * 0.9;`);
+  };
+  const dustPts = new THREE.Points(dustGeo, dustMat);
   scene.add(dustPts);
+
+  // a few larger, slower fireflies that pulse softly near the roads
+  const flyGeo = new THREE.BufferGeometry();
+  const fly = [];
+  for (let i = 0; i < 70; i++) {
+    const c = samples[Math.floor(Math.random() * samples.length)];
+    fly.push(c.x + (Math.random() - 0.5) * 18, 0.6 + Math.random() * 3, c.z + (Math.random() - 0.5) * 18);
+  }
+  flyGeo.setAttribute('position', new THREE.Float32BufferAttribute(fly, 3));
+  const flyMat = new THREE.PointsMaterial({
+    map: glowTexture(), color: 0xbfd0ff, size: 0.7, transparent: true, opacity: 0.85,
+    depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+  flyMat.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = uTime;
+    sh.vertexShader = 'uniform float uTime;\nvarying float vPulse;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float ph = position.x * 1.3 + position.z * 0.7;
+      transformed.x += sin(uTime * 0.21 + ph) * 1.4;
+      transformed.y += sin(uTime * 0.33 + ph * 2.1) * 0.6;
+      transformed.z += sin(uTime * 0.17 + ph * 1.4) * 1.4;
+      vPulse = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(uTime * 0.9 + ph * 3.0), 2.0);`);
+    sh.fragmentShader = 'varying float vPulse;\n' + sh.fragmentShader.replace('#include <premultiplied_alpha_fragment>', `gl_FragColor.a *= vPulse;
+      #include <premultiplied_alpha_fragment>`);
+  };
+  const flies = new THREE.Points(flyGeo, flyMat);
+  scene.add(flies);
 
   // ---- day / night: k = 0 is night, 1 is day ----
   const night = {
@@ -201,7 +248,15 @@ export function buildTerrain(scene, pathColors) {
     crystals.material.emissive.copy(mix(night.crystalE, day.crystalE));
     dustPts.material.color.copy(mix(night.dust, day.dust));
     dustPts.material.opacity = THREE.MathUtils.lerp(0.6, 0.35, k);
+    flyMat.opacity = THREE.MathUtils.lerp(0.85, 0.0, k);
   }
 
-  return { roads, dust: dustPts, setDaylight };
+  // ambient motion, called every frame (skipped for reduced motion)
+  function tick(time) {
+    uTime.value = time;
+    stars.rotation.y = time * 0.004; // the sky turns, very slowly
+    crystals.material.emissiveIntensity = 1 + Math.sin(time * 0.5) * 0.35; // crystals breathe
+  }
+
+  return { roads, dust: dustPts, setDaylight, tick };
 }
