@@ -24,13 +24,14 @@ body {
 a { color: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; }
 
-#world { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+#world { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; opacity: 0; transition: opacity 1.8s ease; }
+body.ready #world { opacity: 1; }
 #scroll-space { width: 1px; }
 
 /* ---------- loader ---------- */
 #loader {
   position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: 14px;
-  background: var(--bg); color: var(--muted); font-size: 14px; transition: opacity 0.6s ease;
+  background: var(--bg); color: var(--muted); font-size: 14px; transition: opacity 0.9s ease;
 }
 body.ready #loader { opacity: 0; pointer-events: none; }
 .spinner { width: 42px; height: 42px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--main); animation: spin 0.9s linear infinite; }
@@ -100,7 +101,18 @@ body.ready #loader { opacity: 0; pointer-events: none; }
   display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 13px;
   transition: opacity 0.4s ease; pointer-events: none;
 }
-#hint i { animation: bob 1.4s ease-in-out infinite; }
+#hint i { animation: bob 2.4s ease-in-out infinite; }
+/* opening: the intro lines rise in one after another once the fly-in lands */
+body:not(.intro-in) #intro > *, body:not(.intro-in) #hint { opacity: 0 !important; }
+body.intro-in #intro > * { animation: rise 1.2s cubic-bezier(0.22, 0.8, 0.24, 1) backwards; }
+body.intro-in #intro > :nth-child(2) { animation-delay: 0.12s; }
+body.intro-in #intro > :nth-child(3) { animation-delay: 0.3s; }
+body.intro-in #intro > :nth-child(4) { animation-delay: 0.42s; }
+body.intro-in #intro > :nth-child(5) { animation-delay: 0.6s; }
+body.intro-in #intro > :nth-child(6) { animation-delay: 0.72s; }
+body.intro-in #hint { animation: fadein 1.4s ease 1.6s backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); filter: blur(4px); } }
+@keyframes fadein { from { opacity: 0; } }
 @keyframes bob { 50% { transform: translateY(6px); } }
 
 /* ---------- progress ---------- */
@@ -359,4 +371,8 @@ body.touring #toast { display: none; }
   #near p { display: none; }
   #back { top: 54px; bottom: auto; }
   dialog { max-height: 92vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

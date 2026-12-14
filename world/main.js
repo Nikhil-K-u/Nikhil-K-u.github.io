@@ -12,6 +12,10 @@ import { track } from '../analytics.js';
 const MAIN_LEN = 6;
 const PATH_LEN = 9;
 const MAIN_COLOR = 0x9fb6ff;
+// visitors who ask for less motion get no fly-in and no camera drift
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// length of the opening fly-in, in seconds
+const INTRO_SECS = calm ? 0 : 5.2;
 
 // labels are drawn with Inter, so wait briefly for it before building them
 await Promise.race([
@@ -240,7 +244,14 @@ const wantPos = new THREE.Vector3();
 const wantLook = new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0);
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+// smootherstep: zero speed and zero acceleration at both ends, for unhurried moves
+const ease = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * t * (t * (t * 6 - 15) + 10); };
+// opening shot: high over the world, looking down the road toward the fork
+const AERIAL_POS = new THREE.Vector3(-16, 34, -70);
+const AERIAL_LOOK = new THREE.Vector3(0, 0, -34);
+const arc = new THREE.Vector3();
 
+let introT = 0; // seconds since the world appeared
 function placeCamera(loc, s, dt, first) {
   const { p, t, side } = loc;
   // follow view: behind and above the robot, looking ahead
@@ -265,6 +276,14 @@ function placeCamera(loc, s, dt, first) {
     wantLook.lerp(tmp, kf * 0.85);
   }
 
+  // opening fly-in: glide down from the aerial shot on a gentle arc
+  const ki = INTRO_SECS ? 1 - ease(introT / INTRO_SECS) : 0;
+  if (ki > 0) {
+    arc.set(-7, 6, 0).multiplyScalar(Math.sin(Math.PI * ki)); // bow out sideways and up mid-flight
+    wantPos.lerp(AERIAL_POS, ki).add(arc);
+    wantLook.lerp(AERIAL_LOOK, ki * ki);
+  }
+
   if (first) { camPos.copy(wantPos); camLook.copy(wantLook); }
   const a = 1 - Math.exp(-dt * 5);
   camPos.lerp(wantPos, a);
@@ -282,6 +301,7 @@ let frames = 0, fpsStart = 0, fpsChecked = false;
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const time = clock.elapsedTime;
+  introT += dt;
 
   // ease the robot toward the scroll position
   const goal = Math.min(targetS(), totalLen());
@@ -313,7 +333,9 @@ function frame() {
     const yaw = Math.atan2(tmp.x, tmp.z) - robot.group.rotation.y;
     lookYaw = THREE.MathUtils.clamp(Math.atan2(Math.sin(yaw), Math.cos(yaw)), -1.1, 1.1);
   }
-  robot.update(dt, moved, time, state.s < 0.25, lookYaw);
+  // the robot powers up as the camera settles in front of it
+  robot.boot = INTRO_SECS ? ease((introT - INTRO_SECS * 0.55) / 1.6) : 1;
+  robot.update(dt, moved, time, state.s < 0.25 && robot.boot > 0.9, lookYaw);
   if (robot.stepped) sound.step();
 
   placeCamera(loc, state.s, dt, first);
@@ -375,11 +397,14 @@ function frame() {
 updateSpacer();
 const startPath = location.hash.slice(1);
 if (paths[startPath]) {
+  introT = INTRO_SECS; // deep links skip the fly-in
   state.branch = startPath;
   updateSpacer();
   scrollToS(MAIN_LEN + 0.9, 'instant');
 }
 document.body.classList.add('ready');
+// the name and links rise in once the camera has nearly arrived
+setTimeout(() => document.body.classList.add('intro-in'), paths[startPath] ? 0 : INTRO_SECS * 620);
 requestAnimationFrame(frame);
 
 // ---- phone header: the action buttons fold into a menu ----

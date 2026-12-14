@@ -10,6 +10,7 @@ export class Robot {
     this.targetAccent = this.accent.clone();
     this.phase = 0;
     this.wave = 0;
+    this.boot = 1; // 0 = powered down, 1 = awake
 
     const shell = new THREE.MeshStandardMaterial({ color: 0xdfe6f5, roughness: 0.35, metalness: 0.35, flatShading: true });
     const dark = new THREE.MeshStandardMaterial({ color: 0x1a2236, roughness: 0.6, metalness: 0.4 });
@@ -118,9 +119,20 @@ export class Robot {
       this.arms[1].rotation.z = 0;
     }
 
+    // powering up: head lifts, eyes and lights fade in with a soft flicker
+    const b = this.boot;
+    if (b < 1) {
+      this.head.rotation.x = (1 - b) * 0.45;
+      this.body.position.y -= (1 - b) * 0.08;
+      this.arms[0].rotation.z = -(1 - b) * 0.1;
+    } else this.head.rotation.x = 0;
+    const flicker = b > 0 && b < 0.6 ? 0.75 + 0.25 * Math.sin(time * 40) : 1;
+    const glowK = (0.08 + 0.92 * b) * flicker;
+
     this.accent.lerp(this.targetAccent, 1 - Math.exp(-dt * 3));
-    this.glow.color.copy(this.accent);
+    this.glow.color.copy(this.accent).multiplyScalar(glowK);
     this.light.color.copy(this.accent);
-    this.bulb.scale.setScalar(1 + Math.max(0, Math.sin(time * 3)) * 0.4);
+    this.light.intensity = 6 * glowK;
+    this.bulb.scale.setScalar((1 + Math.max(0, Math.sin(time * 3)) * 0.4) * (0.5 + 0.5 * b));
   }
 }
