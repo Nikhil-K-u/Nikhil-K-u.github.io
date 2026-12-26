@@ -26,6 +26,7 @@ Run locally with any static server, for example `python3 -m http.server`, then o
 
 ## Extras
 
+- **Dates that update themselves** – [`dates.js`](dates.js) switches the M.Tech dates and resume links when classes start, and keeps the footer year current. Edit both `resumes/` and `resumes/2027/` when a resume changes before 23 Jan 2027, and `resumes/2027/` after it.
 - **Guided tour** – the Tour button walks the robot through the highlights in about a minute. Any scroll, key or tap stops it.
 - **Day / night** – the sun/moon button switches both pages. The choice is remembered.
 - **Analytics** – cookie-free [GoatCounter](https://www.goatcounter.com). Set `GOATCOUNTER_CODE` in `analytics.js` to turn it on.

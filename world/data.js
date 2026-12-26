@@ -1,6 +1,8 @@
 // All portfolio content for the 3D world lives here, so text can be edited
 // without touching the scene code.
 
+import { mtechDates, resumeFile } from '../dates.js';
+
 export const profile = {
   name: 'Nikhil Kumar',
   role: 'Associate Software Engineer @ KloudGin',
@@ -8,7 +10,7 @@ export const profile = {
   location: 'Hyderabad, India',
   email: 'nikhilnkup@gmail.com',
   phone: '+91 7327883029',
-  resume: 'resumes/Nikhil_Kumar_Resume_Software.pdf',
+  resume: resumeFile('resumes/Nikhil_Kumar_Resume_Software.pdf'),
   links: [
     { label: 'GitHub', href: 'https://github.com/Nikhil-K-u', icon: 'github' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/nkupa/', icon: 'linkedin' },
@@ -68,7 +70,7 @@ export const mainStops = [
     title: 'Education',
     summary: 'B.Tech CSE, ITER (SOA University), CGPA 8.5.',
     body: `
-      <div class="role"><h4>M.Tech, Artificial Intelligence &amp; Data Science Engineering <span>Starting Jan 2027</span></h4>
+      <div class="role"><h4>M.Tech, Artificial Intelligence &amp; Data Science Engineering <span>${mtechDates}</span></h4>
         <p>IIT Patna · Hybrid</p></div>
       <div class="role"><h4>B.Tech, Computer Science Engineering <span>2021 – 2025</span></h4>
         <p>Siksha 'O' Anusandhan University (ITER), Bhubaneswar · CGPA 8.5</p></div>
@@ -84,7 +86,7 @@ export const paths = {
     color: 0xb06cff,
     css: '#b06cff',
     intro: 'Models, agents and LLM-powered tools.',
-    resume: 'resumes/Nikhil_Kumar_Resume_AI.pdf',
+    resume: resumeFile('resumes/Nikhil_Kumar_Resume_AI.pdf'),
     story: 'stories/ai-story.html',
     stops: [
       {
@@ -147,7 +149,7 @@ export const paths = {
     color: 0x3dffa8,
     css: '#3dffa8',
     intro: 'A backend engineer who designs systems securely, moving into AppSec and AI security.',
-    resume: 'resumes/Nikhil_Kumar_Resume_Security.pdf',
+    resume: resumeFile('resumes/Nikhil_Kumar_Resume_Security.pdf'),
     story: 'stories/security-story.html',
     stops: [
       {
@@ -212,7 +214,7 @@ export const paths = {
     color: 0x4cc3ff,
     css: '#4cc3ff',
     intro: 'Backend systems that are fast and measurable.',
-    resume: 'resumes/Nikhil_Kumar_Resume_Software.pdf',
+    resume: resumeFile('resumes/Nikhil_Kumar_Resume_Software.pdf'),
     story: 'stories/software-story.html',
     stops: [
       {
