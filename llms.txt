@@ -25,7 +25,6 @@ Key facts:
 
 ## Resumes
 
-- [General resume (PDF)](https://nikhil-k-u.github.io/nikhil_resume.pdf)
 - [AI resume (PDF)](https://nikhil-k-u.github.io/resumes/Nikhil_Kumar_Resume_AI.pdf)
 - [Security resume (PDF)](https://nikhil-k-u.github.io/resumes/Nikhil_Kumar_Resume_Security.pdf)
 - [Software resume (PDF)](https://nikhil-k-u.github.io/resumes/Nikhil_Kumar_Resume_Software.pdf)

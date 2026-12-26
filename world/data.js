@@ -8,7 +8,7 @@ export const profile = {
   location: 'Hyderabad, India',
   email: 'nikhilnkup@gmail.com',
   phone: '+91 7327883029',
-  resume: 'nikhil_resume.pdf',
+  resume: 'resumes/Nikhil_Kumar_Resume_Software.pdf',
   links: [
     { label: 'GitHub', href: 'https://github.com/Nikhil-K-u', icon: 'github' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/nkupa/', icon: 'linkedin' },
@@ -68,6 +68,8 @@ export const mainStops = [
     title: 'Education',
     summary: 'B.Tech CSE, ITER (SOA University), CGPA 8.5.',
     body: `
+      <div class="role"><h4>M.Tech, Artificial Intelligence &amp; Data Science Engineering <span>Starting Jan 2027</span></h4>
+        <p>IIT Patna · Hybrid</p></div>
       <div class="role"><h4>B.Tech, Computer Science Engineering <span>2021 – 2025</span></h4>
         <p>Siksha 'O' Anusandhan University (ITER), Bhubaneswar · CGPA 8.5</p></div>
       <div class="role"><h4>Class 12, CBSE <span>2021</span></h4><p>Sunbeam Academy, Varanasi · 90.8%</p></div>
